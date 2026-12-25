@@ -1,0 +1,105 @@
+sample: true
+title: Soft Landing | Website moves and care
+description: We move your website to better hosting without downtime, then look after it every month.
+brand: Soft Landing
+email: hello@example.com
+formAction: ''
+look:
+  accent: '#ff6b1a'
+  sky: '#8fd0f7'
+  ground: '#76ae58'
+  letters: road
+order: [steps, offer, team, quotes, plans]
+nav:
+  - label: Plan
+    to: part:steps
+  - label: Crew
+    to: part:team
+  - label: Fares
+    to: part:plans
+  - label: Contact
+    to: part:contact
+hero:
+  title: Move your website without the turbulence
+  text: We plan the move, copy everything across and stay with you until it runs. Then we can look after it every month.
+  button: Plan my move
+  buttonTo: part:contact
+steps:
+  visible: true
+  title: The flight plan
+  items:
+    - title: Check
+      text: We list your pages, emails and forms, and tell you what could go wrong.
+    - title: Copy
+      text: We build the new home next to the old one. Your site stays open.
+    - title: Switch
+      text: You try the copy first. We switch at a quiet hour that you choose.
+    - title: Watch
+      text: We watch it for seven days. If something breaks, we switch back.
+offer:
+  visible: true
+  title: What we carry across
+  groups:
+    - title: The move
+      items: ['Pages, pictures and files', Email accounts and old messages, Old links that keep working]
+    - title: The care
+      items: [Updates every week, A backup every night, A check every five minutes]
+    - title: The people
+      items: [One person who knows your site, Answers in plain words, A short report every month]
+team:
+  visible: true
+  title: Your crew
+  people:
+    - name: Ishara
+      role: Plans the move
+      text: Your first call is with Ishara, who writes the plan and gives you a fixed price.
+      photo: ''
+    - name: Maya
+      role: Looks after it
+      text: Maya handles updates and backups, and answers when you write to us.
+      photo: ''
+    - name: Dinuka
+      role: Does the move
+      text: Dinuka copies the site, tests every form and makes the switch.
+      photo: ''
+quotes:
+  visible: false
+  title: What customers say
+  items:
+    - text: Replace this with a real customer's words before you show this part.
+      name: Customer name
+plans:
+  visible: true
+  title: Fares
+  text: Moves are paid once. Care is monthly, and you can stop at any time.
+  items:
+    - name: One move
+      price: $350
+      per: once
+      best: false
+      button: Book a move
+      buttonTo: part:contact
+      features: ['One website, up to 50 pages', Email accounts moved, Seven days of watching]
+    - name: Move and care
+      price: $45
+      per: a month
+      best: true
+      button: Start with a move
+      buttonTo: part:contact
+      features: [The move is included, Updates and nightly backups, Two small changes a month, Answers within one day]
+    - name: Shop care
+      price: $120
+      per: a month
+      best: false
+      button: Talk about your shop
+      buttonTo: part:contact
+      features: [For online shops, Backups every hour, Checkout tested every day, Answers within two hours]
+contact:
+  visible: true
+  title: Ready when you are
+  text: Tell us your website address and what worries you about moving. We reply with a plan and a price.
+  button: Send
+footer:
+  facebook: ''
+  instagram: ''
+  x: ''

@@ -1,0 +1,37 @@
+---
+// The plane comes down as the page scrolls. It is decoration, so screen readers skip it.
+---
+<div class="air" aria-hidden="true">
+  <svg class="plane" viewBox="0 0 220 110"><path d="M6 40 214 6 150 66Z" fill="#fff" stroke="#0f2747" stroke-width="4" stroke-linejoin="round" /><path d="M150 66 214 6 96 52Z" fill="#ffe0cc" stroke="#0f2747" stroke-width="4" stroke-linejoin="round" /><path d="M96 52 104 104 122 60 214 6Z" fill="var(--orange)" stroke="#0f2747" stroke-width="4" stroke-linejoin="round" /></svg>
+</div>
+<div class="gauge" aria-hidden="true"><span data-feet>3,000</span><small data-unit>feet</small></div>
+<script>
+  const plane = document.querySelector<HTMLElement>('.plane')!;
+  const feet = document.querySelector('[data-feet]')!;
+  const unit = document.querySelector('[data-unit]')!;
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  let waiting = false;
+  function fly() {
+    waiting = false;
+    const far = document.documentElement.scrollHeight - innerHeight;
+    const p = far > 0 ? Math.min(1, scrollY / far) : 0;
+    const high = Math.round((3000 * (1 - p)) / 10) * 10;
+    feet.textContent = p > 0.985 ? 'Landed' : high.toLocaleString('en');
+    unit.textContent = p > 0.985 ? 'softly' : 'feet';
+    if (still.matches) return;
+    // Side to side like a real approach, then level on the ground.
+    const sway = Math.sin(p * Math.PI * 3) * (1 - p);
+    plane.style.setProperty('--x', `${sway * 9 - p * 6}vw`);
+    plane.style.setProperty('--y', `${p * 56}vh`);
+    plane.style.setProperty('--r', `${p > 0.94 ? 9 : 16 + Math.cos(p * Math.PI * 3) * 9}deg`);
+  }
+  addEventListener('scroll', () => { if (!waiting) { waiting = true; requestAnimationFrame(fly); } }, { passive: true });
+  addEventListener('resize', fly);
+  fly();
+</script>
+<style>
+  .air { position: fixed; inset: 0; pointer-events: none; z-index: 5; overflow: hidden; }
+  .plane { position: absolute; right: 7vw; top: 15vh; width: clamp(5rem, 13vw, 11.5rem); transform: translate(var(--x, 0), var(--y, 0)) rotate(var(--r, 20deg)); transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .gauge { position: fixed; right: 1.4rem; bottom: 1.4rem; z-index: 6; background: var(--ink); color: #fff; border-radius: 10px; padding: 0.55rem 0.9rem; font: 700 1.15rem/1.15 var(--dial); text-align: right; min-width: 6.4rem; } .gauge small { display: block; font-size: 0.8rem; font-weight: 400; color: #bcd9ee; }
+  @media (max-width: 1100px) { .plane { right: 4vw; top: 9vh; width: 4.6rem; opacity: 0.95; } .air { z-index: 0; } .gauge { right: 0.8rem; bottom: 0.8rem; font-size: 1rem; padding: 0.4rem 0.7rem; } }
+</style>

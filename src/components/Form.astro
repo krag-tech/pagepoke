@@ -1,0 +1,28 @@
+---
+const { email, action, button, brand } = Astro.props as { email: string; action: string; button: string; brand: string };
+---
+<form method="post" action={action || `mailto:${email}`} data-mail={action ? undefined : email} data-brand={brand}>
+  <label>Your name <input name="name" required maxlength="80" autocomplete="name" /></label>
+  <label>Email <input name="email" type="email" required maxlength="150" autocomplete="email" /></label>
+  <label class="wide">Website address <input name="website" inputmode="url" maxlength="200" placeholder="example.com" autocomplete="url" /></label>
+  <label class="wide">What worries you about moving? <textarea name="message" rows="4" required maxlength="2000"></textarea></label>
+  <button>{button}</button>
+  <p class="said" role="status"></p>
+</form>
+<script>
+  // Without a form service, the visitor's own email app sends the message.
+  const form = document.querySelector<HTMLFormElement>('form[data-mail]');
+  form?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const f = Object.fromEntries(new FormData(form)) as Record<string, string>;
+    const body = `${f.message}\n\n${f.name}\n${f.email}\n${f.website}`;
+    location.href = `mailto:${form.dataset.mail}?subject=${encodeURIComponent(`${form.dataset.brand}: ${f.website || f.name}`)}&body=${encodeURIComponent(body)}`;
+    form.querySelector('.said')!.textContent = 'Your email app is opening. Press send there to finish.';
+  });
+</script>
+<style>
+  form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 1.2rem; background: #fff; border-radius: 16px; padding: clamp(1.3rem, 3vw, 2rem); position: relative; z-index: 7; }
+  label { display: grid; gap: 0.35rem; font-weight: 700; } .wide { grid-column: 1 / -1; } input, textarea { font: inherit; font-weight: 400; min-height: 3rem; padding: 0.6rem 0.8rem; border: 2px solid #7f93ad; border-radius: 9px; background: #fff; color: inherit; width: 100%; min-width: 0; }
+  button { justify-self: start; } .said { grid-column: 1 / -1; min-height: 1.5rem; }
+  @media (max-width: 560px) { form { grid-template-columns: minmax(0, 1fr); } }
+</style>
