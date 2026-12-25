@@ -1,0 +1,5 @@
+{
+  "parts": { "services": "services", "contact": "contact" },
+  "look": { "accent": { "label": "Main colour", "css": "--accent", "text": "#14201a" } },
+  "fields": { "brand": { "label": "Name of the site" }, "email": { "label": "Email", "kind": "email" } }
+}

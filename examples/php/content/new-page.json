@@ -1,0 +1,9 @@
+{
+    "name": "New page",
+    "title": "New page",
+    "description": "",
+    "order": ["services"],
+    "hero": { "title": "New page", "text": "Say what this page is about.", "button": "Write to us", "buttonTo": "email" },
+    "services": { "visible": false, "title": "A list", "items": [{ "title": "First", "text": "Say something about it." }] },
+    "contact": { "visible": true, "title": "Find us", "text": "Say when you are open." }
+}

@@ -1,0 +1,888 @@
+[
+ {
+  "name": "text",
+  "steps": [
+   {
+    "send": {
+     "op": "text",
+     "where": "hero.title",
+     "value": "Say \"hi\": #1 – සිංහල\n  x"
+    },
+    "get": {
+     "home hero.title": "Say \"hi\": #1 – සිංහල x"
+    }
+   },
+   {
+    "send": {
+     "op": "text",
+     "where": "brand",
+     "value": "New name",
+     "page": "shops"
+    },
+    "get": {
+     "site brand": "New name"
+    }
+   },
+   {
+    "send": {
+     "op": "text",
+     "where": "hero.title",
+     "value": " "
+    },
+    "error": "empty"
+   },
+   {
+    "send": {
+     "op": "text",
+     "where": "hero.title",
+     "value": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    },
+    "error": "too long"
+   },
+   {
+    "send": {
+     "op": "text",
+     "where": "name",
+     "value": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    },
+    "error": "too long"
+   },
+   {
+    "send": {
+     "op": "text",
+     "where": "hero.title",
+     "value": "සසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසසස"
+    }
+   }
+  ]
+ },
+ {
+  "name": "rules for the site's own fields",
+  "steps": [
+   {
+    "send": {
+     "op": "text",
+     "where": "email",
+     "value": "nope"
+    },
+    "error": "email"
+   },
+   {
+    "send": {
+     "op": "text",
+     "where": "email",
+     "value": "a@b.co"
+    }
+   },
+   {
+    "send": {
+     "op": "text",
+     "where": "footer.x",
+     "value": "javascript:alert(1)"
+    },
+    "error": "https"
+   },
+   {
+    "send": {
+     "op": "text",
+     "where": "footer.x",
+     "value": "https://x.com/a"
+    },
+    "get": {
+     "site footer.x": "https://x.com/a"
+    }
+   },
+   {
+    "send": {
+     "op": "text",
+     "where": "footer.x",
+     "value": ""
+    }
+   }
+  ]
+ },
+ {
+  "name": "blocks",
+  "steps": [
+   {
+    "send": {
+     "op": "copy",
+     "where": "team.people.0"
+    },
+    "get": {
+     "home team.people.1.name": "Ishara"
+    }
+   },
+   {
+    "send": {
+     "op": "delete",
+     "where": "team.people.0"
+    }
+   },
+   {
+    "send": {
+     "op": "move",
+     "where": "team.people.0",
+     "value": 1
+    },
+    "get": {
+     "home team.people.0.name": "Dinuka"
+    }
+   },
+   {
+    "send": {
+     "op": "move",
+     "where": "team.people.0",
+     "value": 9
+    },
+    "error": "go there"
+   },
+   {
+    "send": {
+     "op": "move",
+     "where": "team.people.0",
+     "value": -1
+    },
+    "error": "go there"
+   },
+   {
+    "send": {
+     "op": "move",
+     "where": "team.people.0",
+     "value": "1"
+    },
+    "error": "go there"
+   },
+   {
+    "send": {
+     "op": "delete",
+     "where": "offer.groups.0.items.1"
+    }
+   },
+   {
+    "send": {
+     "op": "move",
+     "where": "order.4",
+     "value": 0
+    },
+    "get": {
+     "home order.0": "plans"
+    }
+   },
+   {
+    "send": {
+     "op": "delete",
+     "where": "quotes.items.0"
+    },
+    "error": "last one"
+   }
+  ]
+ },
+ {
+  "name": "look",
+  "steps": [
+   {
+    "send": {
+     "op": "look",
+     "where": "look.accent",
+     "value": "#ffd02e"
+    },
+    "get": {
+     "site look.accent": "#ffd02e"
+    }
+   },
+   {
+    "send": {
+     "op": "look",
+     "where": "look.accent",
+     "value": "#222222"
+    },
+    "error": "read"
+   },
+   {
+    "send": {
+     "op": "look",
+     "where": "look.accent",
+     "value": "red"
+    },
+    "error": "colour"
+   },
+   {
+    "send": {
+     "op": "look",
+     "where": "look.letters",
+     "value": "soft"
+    }
+   },
+   {
+    "send": {
+     "op": "look",
+     "where": "look.letters",
+     "value": "x"
+    },
+    "error": "choice"
+   },
+   {
+    "send": {
+     "op": "look",
+     "where": "hero.title",
+     "value": "#ffffff"
+    },
+    "error": "Unknown"
+   },
+   {
+    "send": {
+     "op": "switch",
+     "where": "sample",
+     "value": false
+    },
+    "get": {
+     "site sample": false
+    }
+   },
+   {
+    "send": {
+     "op": "switch",
+     "where": "brand",
+     "value": false
+    },
+    "error": "Unknown"
+   },
+   {
+    "send": {
+     "op": "switch",
+     "where": "sample",
+     "value": "no"
+    },
+    "error": "on or off"
+   }
+  ]
+ },
+ {
+  "name": "links",
+  "steps": [
+   {
+    "send": {
+     "op": "to",
+     "where": "hero.buttonTo",
+     "value": "part:plans"
+    },
+    "get": {
+     "home hero.buttonTo": "part:plans"
+    }
+   },
+   {
+    "send": {
+     "op": "to",
+     "where": "nav.1.to",
+     "value": "url:https://a.example/b?c=1"
+    }
+   },
+   {
+    "send": {
+     "op": "to",
+     "where": "nav.0.to",
+     "value": "part:plans"
+    },
+    "error": "link can go"
+   },
+   {
+    "send": {
+     "op": "to",
+     "where": "hero.buttonTo",
+     "value": "page:nope"
+    },
+    "error": "not here"
+   },
+   {
+    "send": {
+     "op": "to",
+     "where": "hero.buttonTo",
+     "value": "url:javascript:x"
+    },
+    "error": "link can go"
+   },
+   {
+    "send": {
+     "op": "to",
+     "where": "hero.buttonTo",
+     "value": "page:home#nope"
+    },
+    "error": "link can go"
+   },
+   {
+    "send": {
+     "op": "to",
+     "where": "hero.button",
+     "value": "email"
+    },
+    "error": "link"
+   },
+   {
+    "send": {
+     "op": "text",
+     "where": "nav.0.to",
+     "value": "x"
+    },
+    "error": "list"
+   },
+   {
+    "send": {
+     "op": "text",
+     "where": "hero.text",
+     "value": "[a](/photos/a.jpg)"
+    }
+   },
+   {
+    "send": {
+     "op": "text",
+     "where": "hero.text",
+     "value": "See [the shops](/online-shops/#fares) and [us](/)"
+    },
+    "get": {
+     "home hero.text": "See [the shops](page:shops#plans) and [us](page:home)"
+    }
+   },
+   {
+    "send": {
+     "op": "text",
+     "where": "hero.text",
+     "value": "[a](/nowhere)"
+    },
+    "error": "no page at /nowhere"
+   },
+   {
+    "send": {
+     "op": "show",
+     "where": "plans.visible",
+     "value": false,
+     "page": "shops"
+    },
+    "is": {
+     "links": 1
+    }
+   }
+  ]
+ },
+ {
+  "name": "refuses",
+  "steps": [
+   {
+    "send": {
+     "op": "text",
+     "where": "hero.nope",
+     "value": "x"
+    },
+    "error": ""
+   },
+   {
+    "send": {
+     "op": "text",
+     "where": "__proto__.x",
+     "value": "x"
+    },
+    "error": ""
+   },
+   {
+    "send": {
+     "op": "text",
+     "where": "hero",
+     "value": "x"
+    },
+    "error": ""
+   },
+   {
+    "send": {
+     "op": "text",
+     "where": "steps.visible",
+     "value": "x"
+    },
+    "error": ""
+   },
+   {
+    "send": {
+     "op": "show",
+     "where": "hero.title",
+     "value": true
+    },
+    "error": ""
+   },
+   {
+    "send": {
+     "op": "show",
+     "where": "team.visible",
+     "value": "x"
+    },
+    "error": ""
+   },
+   {
+    "send": {
+     "op": "delete",
+     "where": "hero.title"
+    },
+    "error": ""
+   },
+   {
+    "send": {
+     "op": "copy",
+     "where": "team"
+    },
+    "error": ""
+   },
+   {
+    "send": {
+     "op": "copy",
+     "where": "order.0"
+    },
+    "error": ""
+   },
+   {
+    "send": {
+     "op": "delete",
+     "where": "order.0"
+    },
+    "error": ""
+   },
+   {
+    "send": {
+     "op": "text",
+     "where": "order.0",
+     "value": "x"
+    },
+    "error": ""
+   },
+   {
+    "send": {
+     "op": "text",
+     "where": "look.sky",
+     "value": "x"
+    },
+    "error": ""
+   },
+   {
+    "send": {
+     "op": "text",
+     "where": "address",
+     "value": "/x"
+    },
+    "error": ""
+   },
+   {
+    "send": {
+     "op": "text",
+     "where": "old.0",
+     "value": "/x",
+     "page": "shops"
+    },
+    "error": ""
+   },
+   {
+    "send": {
+     "op": "text",
+     "where": "hero.title",
+     "value": "x",
+     "page": "../site"
+    },
+    "error": ""
+   },
+   {
+    "send": {
+     "op": "text",
+     "where": "hero.title",
+     "value": "x",
+     "page": "nope"
+    },
+    "error": ""
+   },
+   {
+    "send": {
+     "op": "photo",
+     "where": "hero.title",
+     "value": "x"
+    },
+    "error": ""
+   },
+   {
+    "send": {
+     "op": "photo",
+     "where": "team.people.0.photo",
+     "value": "PD9waHA="
+    },
+    "error": ""
+   },
+   {
+    "send": {
+     "op": "address",
+     "value": "/x"
+    },
+    "error": ""
+   },
+   {
+    "send": {
+     "op": "publish",
+     "value": false
+    },
+    "error": ""
+   },
+   {
+    "send": {
+     "op": "deletePage",
+     "to": "shops"
+    },
+    "error": ""
+   },
+   {
+    "send": {
+     "op": "addPage",
+     "value": {
+      "name": " "
+     }
+    },
+    "error": ""
+   },
+   {
+    "send": {
+     "op": "constructor"
+    },
+    "error": ""
+   },
+   {
+    "send": {
+     "op": "undo"
+    },
+    "error": ""
+   },
+   {
+    "send": {
+     "op": "redo"
+    },
+    "error": ""
+   }
+  ]
+ },
+ {
+  "name": "a new address keeps the old one working",
+  "steps": [
+   {
+    "send": {
+     "op": "address",
+     "value": " https://x.lk/Shop Moves/ ",
+     "page": "shops"
+    },
+    "forwards": {
+     "/online-shops": "/shop-moves"
+    }
+   },
+   {
+    "send": {
+     "op": "address",
+     "value": "/shops",
+     "page": "shops"
+    },
+    "forwards": {
+     "/online-shops": "/shops",
+     "/shop-moves": "/shops"
+    }
+   },
+   {
+    "send": {
+     "op": "address",
+     "value": "/online-shops",
+     "page": "shops"
+    },
+    "forwards": {
+     "/shop-moves": "/online-shops",
+     "/shops": "/online-shops"
+    }
+   },
+   {
+    "send": {
+     "op": "forget",
+     "value": "/shops",
+     "page": "shops"
+    },
+    "forwards": {
+     "/shop-moves": "/online-shops"
+    }
+   },
+   {
+    "send": {
+     "op": "address",
+     "value": "",
+     "page": "shops"
+    },
+    "error": ""
+   },
+   {
+    "send": {
+     "op": "address",
+     "value": "/",
+     "page": "shops"
+    },
+    "error": ""
+   },
+   {
+    "send": {
+     "op": "address",
+     "value": "/photos",
+     "page": "shops"
+    },
+    "error": ""
+   },
+   {
+    "send": {
+     "op": "address",
+     "value": "/keystatic/x",
+     "page": "shops"
+    },
+    "error": ""
+   },
+   {
+    "send": {
+     "op": "address",
+     "value": "///",
+     "page": "shops"
+    },
+    "error": ""
+   },
+   {
+    "send": {
+     "op": "address",
+     "value": "/a/b/c/d",
+     "page": "shops"
+    },
+    "error": ""
+   },
+   {
+    "send": {
+     "op": "address",
+     "value": "සිංහල",
+     "page": "shops"
+    },
+    "error": ""
+   },
+   {
+    "send": {
+     "op": "address",
+     "value": "Café Prix",
+     "page": "shops"
+    },
+    "get": {
+     "shops address": "/cafe-prix"
+    }
+   }
+  ]
+ },
+ {
+  "name": "a page from start to end",
+  "steps": [
+   {
+    "send": {
+     "op": "addPage",
+     "value": {
+      "name": "Our Prices"
+     }
+    },
+    "get": {
+     "new address": "/our-prices",
+     "new draft": true,
+     "new title": "Our Prices | Soft Landing",
+     "new hero.title": "Our Prices"
+    }
+   },
+   {
+    "send": {
+     "op": "publish",
+     "value": true,
+     "page": "new"
+    },
+    "error": "description"
+   },
+   {
+    "send": {
+     "op": "address",
+     "value": "prices",
+     "page": "new"
+    },
+    "forwards": {}
+   },
+   {
+    "send": {
+     "op": "text",
+     "where": "description",
+     "value": "What it costs.",
+     "page": "new"
+    }
+   },
+   {
+    "send": {
+     "op": "publish",
+     "value": true,
+     "page": "new"
+    },
+    "get": {
+     "new draft": false
+    }
+   },
+   {
+    "send": {
+     "op": "menu",
+     "value": true,
+     "page": "new"
+    },
+    "get": {
+     "site nav.4.label": "Our Prices"
+    }
+   },
+   {
+    "send": {
+     "op": "to",
+     "where": "hero.buttonTo",
+     "value": "page:new#plans"
+    }
+   },
+   {
+    "send": {
+     "op": "text",
+     "where": "plans.text",
+     "value": "All [prices](/prices)"
+    },
+    "get": {
+     "home plans.text": "All [prices](page:new)"
+    }
+   },
+   {
+    "send": {
+     "op": "address",
+     "value": "/prices",
+     "page": "shops"
+    },
+    "error": "already uses /prices"
+   },
+   {
+    "send": {
+     "op": "deletePage",
+     "page": "new",
+     "to": "shops"
+    },
+    "forwards": {
+     "/prices": "/online-shops"
+    },
+    "get": {
+     "home hero.buttonTo": "page:shops",
+     "home plans.text": "All [prices](page:shops)",
+     "site nav.4": null
+    },
+    "is": {
+     "links": 2
+    }
+   },
+   {
+    "send": {
+     "op": "undo",
+     "page": "shops"
+    },
+    "get": {
+     "new address": "/prices"
+    }
+   },
+   {
+    "send": {
+     "op": "redo",
+     "page": "shops"
+    },
+    "forwards": {
+     "/prices": "/online-shops"
+    }
+   }
+  ]
+ },
+ {
+  "name": "copies and twins",
+  "steps": [
+   {
+    "send": {
+     "op": "addPage",
+     "value": {
+      "name": "Big: \"shops\" #1",
+      "copy": true
+     },
+     "page": "shops"
+    },
+    "get": {
+     "new address": "/big-shops-1",
+     "new description": "",
+     "new old": null,
+     "new steps.items.3.title": "Compare"
+    }
+   },
+   {
+    "send": {
+     "op": "text",
+     "where": "description",
+     "value": "We move your online shop without losing an order. Products, customers and payments are tested before the switch.",
+     "page": "new"
+    }
+   },
+   {
+    "send": {
+     "op": "publish",
+     "value": true,
+     "page": "new"
+    },
+    "error": "same description"
+   },
+   {
+    "send": {
+     "op": "addPage",
+     "value": {
+      "name": "Online shops"
+     }
+    },
+    "get": {
+     "new address": "/online-shops-2"
+    }
+   },
+   {
+    "send": {
+     "op": "addPage",
+     "value": {
+      "name": "404"
+     }
+    },
+    "get": {
+     "new address": "/404-2"
+    }
+   },
+   {
+    "send": {
+     "op": "addPage",
+     "value": {
+      "name": "සිංහල"
+     }
+    },
+    "get": {
+     "new address": "/page"
+    }
+   },
+   {
+    "send": {
+     "op": "address",
+     "value": "/s",
+     "page": "shops"
+    },
+    "forwards": {
+     "/online-shops": "/s"
+    }
+   },
+   {
+    "send": {
+     "op": "address",
+     "value": "/online-shops",
+     "page": "new"
+    },
+    "forwards": {}
+   }
+  ]
+ }
+]

@@ -1,0 +1,9 @@
+# What Composer downloads: only php, js/dist and the texts.
+/examples export-ignore
+/tests export-ignore
+/js/client export-ignore
+/js/node export-ignore
+/js/package.json export-ignore
+/package.json export-ignore
+/package-lock.json export-ignore
+/.node-version export-ignore

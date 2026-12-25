@@ -1,0 +1,15 @@
+{
+    "name": "Home",
+    "address": "/",
+    "old": [],
+    "title": "Ridge Bicycles",
+    "description": "A sample shop that sells and repairs bicycles.",
+    "order": ["services"],
+    "hero": { "title": "Bicycles for hill country", "text": "Low gears, strong brakes and **honest advice**. Bring yours in for a [repair](page:repairs) or try a new one.", "button": "Visit us", "buttonTo": "part:contact" },
+    "services": { "visible": true, "title": "What we do", "items": [
+        { "title": "Sell", "text": "Try three bicycles on the road behind the shop." },
+        { "title": "Repair", "text": "Most repairs are ready the next day." },
+        { "title": "Rent", "text": "By the day, with a lock and a map." }
+    ] },
+    "contact": { "visible": true, "title": "Find us", "text": "Open every day but Monday, from nine to five." }
+}

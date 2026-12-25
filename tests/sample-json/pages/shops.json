@@ -1,0 +1,135 @@
+{
+    "name": "Shops",
+    "address": "/online-shops",
+    "old": [],
+    "draft": false,
+    "title": "Moving an online shop | Soft Landing",
+    "description": "We move your online shop without losing an order. Products, customers and payments are tested before the switch.",
+    "order": [
+        "steps",
+        "offer",
+        "plans",
+        "team",
+        "quotes"
+    ],
+    "hero": {
+        "title": "Move your shop without losing an order",
+        "text": "A shop has more to carry than pages. We bring your products, customers and orders across, and test the checkout before anyone sees it.",
+        "button": "Talk about your shop",
+        "buttonTo": "part:contact"
+    },
+    "steps": {
+        "visible": true,
+        "title": "How a shop moves",
+        "items": [
+            {
+                "title": "Count",
+                "text": "We count every product, customer and order, so we can check that nothing is missing later."
+            },
+            {
+                "title": "Rehearse",
+                "text": "We build a copy and place test orders with each way to pay."
+            },
+            {
+                "title": "Switch",
+                "text": "We pause the checkout for a few minutes at your quietest hour, copy the last orders and switch."
+            },
+            {
+                "title": "Compare",
+                "text": "We count everything again and send you both lists."
+            }
+        ]
+    },
+    "offer": {
+        "visible": true,
+        "title": "What comes with you",
+        "groups": [
+            {
+                "title": "The shelves",
+                "items": [
+                    "Products and prices",
+                    "Pictures and sizes",
+                    "Stock levels"
+                ]
+            },
+            {
+                "title": "The people",
+                "items": [
+                    "Customer accounts",
+                    "Past orders",
+                    "Newsletter lists"
+                ]
+            },
+            {
+                "title": "The till",
+                "items": [
+                    "Ways to pay",
+                    "Delivery prices",
+                    "Tax settings"
+                ]
+            }
+        ]
+    },
+    "team": {
+        "visible": false,
+        "title": "The team",
+        "people": [
+            {
+                "name": "Name",
+                "role": "Job",
+                "text": "Say what this person does for the customer.",
+                "photo": ""
+            }
+        ]
+    },
+    "quotes": {
+        "visible": false,
+        "title": "What customers say",
+        "items": [
+            {
+                "text": "Replace this with a real customer's words before you show this part.",
+                "name": "Customer name"
+            }
+        ]
+    },
+    "plans": {
+        "visible": true,
+        "title": "Shop fares",
+        "text": "The move is paid once. After that, [shop care](page:home#plans) is monthly and optional.",
+        "items": [
+            {
+                "name": "Small shop",
+                "price": "$650",
+                "per": "once",
+                "best": false,
+                "button": "Book a move",
+                "buttonTo": "part:contact",
+                "features": [
+                    "Up to 200 products",
+                    "One way to pay",
+                    "Seven days of watching"
+                ]
+            },
+            {
+                "name": "Big shop",
+                "price": "$1,400",
+                "per": "once",
+                "best": true,
+                "button": "Book a move",
+                "buttonTo": "part:contact",
+                "features": [
+                    "Up to 5000 products",
+                    "Every way to pay",
+                    "Two rehearsals",
+                    "Fourteen days of watching"
+                ]
+            }
+        ]
+    },
+    "contact": {
+        "visible": true,
+        "title": "Tell us about your shop",
+        "text": "Send us the address and roughly how many products you have. We reply with a plan and a price.",
+        "button": "Send"
+    }
+}

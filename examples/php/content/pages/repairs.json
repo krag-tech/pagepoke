@@ -1,0 +1,14 @@
+{
+    "name": "Repairs",
+    "address": "/repairs",
+    "old": ["/fix-my-bike"],
+    "title": "Bicycle repairs | Ridge Bicycles",
+    "description": "What a repair costs and how long it takes.",
+    "order": ["services"],
+    "hero": { "title": "Repairs by tomorrow", "text": "Leave your bicycle before noon and we call you when it is ready.", "button": "Ask about a repair", "buttonTo": "email" },
+    "services": { "visible": true, "title": "Prices", "items": [
+        { "title": "Tune-up", "text": "Gears, brakes and a clean chain." },
+        { "title": "New tyre", "text": "Fitted while you wait." }
+    ] },
+    "contact": { "visible": true, "title": "Bring it in", "text": "No booking needed for small jobs." }
+}

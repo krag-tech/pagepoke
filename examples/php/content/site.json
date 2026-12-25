@@ -1,0 +1,9 @@
+{
+    "brand": "Ridge Bicycles",
+    "email": "hello@example.com",
+    "look": { "accent": "#f2b84b" },
+    "nav": [
+        { "label": "Services", "to": "page:home#services" },
+        { "label": "Repairs", "to": "page:repairs" }
+    ]
+}

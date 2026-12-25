@@ -1,0 +1,59 @@
+# What an empty new page starts with. Only the top and the contact part show until you turn more on under Parts.
+name: New page
+address: /new-page
+draft: true
+title: New page
+description: ''
+order: [steps, offer, team, quotes, plans]
+hero:
+  title: New page
+  text: Say in one or two sentences what this page is about.
+  button: Write to us
+  buttonTo: part:contact
+steps:
+  visible: false
+  title: How it works
+  items:
+    - title: First step
+      text: Say what happens first.
+    - title: Second step
+      text: Say what happens next.
+offer:
+  visible: false
+  title: What you get
+  groups:
+    - title: First group
+      items: [First thing, Second thing]
+    - title: Second group
+      items: [First thing, Second thing]
+team:
+  visible: false
+  title: The team
+  people:
+    - name: Name
+      role: Job
+      text: Say what this person does for the customer.
+      photo: ''
+quotes:
+  visible: false
+  title: What customers say
+  items:
+    - text: Replace this with a real customer's words before you show this part.
+      name: Customer name
+plans:
+  visible: false
+  title: Prices
+  text: Say what the prices include.
+  items:
+    - name: First choice
+      price: $0
+      per: once
+      best: false
+      button: Ask about this
+      buttonTo: part:contact
+      features: [First thing, Second thing]
+contact:
+  visible: true
+  title: Get in touch
+  text: Say what to write and how fast you answer.
+  button: Send

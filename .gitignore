@@ -1,5 +1,12 @@
 node_modules/
 dist/
-content/*.new
+!js/dist/
+vendor/
+*.new
+.history.json
 .astro/
 .DS_Store
+.phpunit*
+examples/php/content/.lock
+examples/php/content/.history.json
+.lock

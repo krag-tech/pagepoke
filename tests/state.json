@@ -1,0 +1,219 @@
+{
+ "id": "shops",
+ "parts": [
+  {
+   "name": "steps",
+   "title": "How a shop moves",
+   "visible": true,
+   "moves": true
+  },
+  {
+   "name": "offer",
+   "title": "What comes with you",
+   "visible": true,
+   "moves": true
+  },
+  {
+   "name": "plans",
+   "title": "Shop fares",
+   "visible": true,
+   "moves": true
+  },
+  {
+   "name": "team",
+   "title": "The team",
+   "visible": false,
+   "moves": true
+  },
+  {
+   "name": "quotes",
+   "title": "What customers say",
+   "visible": false,
+   "moves": true
+  },
+  {
+   "name": "contact",
+   "title": "Tell us about your shop",
+   "visible": true,
+   "moves": false
+  }
+ ],
+ "pages": [
+  {
+   "id": "home",
+   "name": "Home",
+   "address": "/",
+   "at": "/",
+   "draft": false,
+   "parts": [
+    {
+     "name": "steps",
+     "title": "The flight plan",
+     "visible": true,
+     "moves": true
+    },
+    {
+     "name": "offer",
+     "title": "What we carry across",
+     "visible": true,
+     "moves": true
+    },
+    {
+     "name": "team",
+     "title": "Your crew",
+     "visible": true,
+     "moves": true
+    },
+    {
+     "name": "quotes",
+     "title": "What customers say",
+     "visible": false,
+     "moves": true
+    },
+    {
+     "name": "plans",
+     "title": "Fares",
+     "visible": true,
+     "moves": true
+    },
+    {
+     "name": "contact",
+     "title": "Ready when you are",
+     "visible": true,
+     "moves": false
+    }
+   ]
+  },
+  {
+   "id": "shops",
+   "name": "Shops",
+   "address": "/online-shops",
+   "at": "/online-shops",
+   "draft": false,
+   "parts": [
+    {
+     "name": "steps",
+     "title": "How a shop moves",
+     "visible": true,
+     "moves": true
+    },
+    {
+     "name": "offer",
+     "title": "What comes with you",
+     "visible": true,
+     "moves": true
+    },
+    {
+     "name": "plans",
+     "title": "Shop fares",
+     "visible": true,
+     "moves": true
+    },
+    {
+     "name": "team",
+     "title": "The team",
+     "visible": false,
+     "moves": true
+    },
+    {
+     "name": "quotes",
+     "title": "What customers say",
+     "visible": false,
+     "moves": true
+    },
+    {
+     "name": "contact",
+     "title": "Tell us about your shop",
+     "visible": true,
+     "moves": false
+    }
+   ]
+  }
+ ],
+ "look": [
+  {
+   "name": "accent",
+   "label": "Main colour",
+   "css": "--orange",
+   "text": "#0f2747",
+   "value": "#ff6b1a"
+  },
+  {
+   "name": "sky",
+   "label": "Sky",
+   "css": "--sky",
+   "text": "#0f2747",
+   "value": "#8fd0f7"
+  },
+  {
+   "name": "ground",
+   "label": "Ground",
+   "css": "--ground",
+   "text": "#0f2747",
+   "value": "#76ae58"
+  },
+  {
+   "name": "letters",
+   "label": "Letters",
+   "choices": {
+    "road": "Road sign",
+    "soft": "Soft",
+    "strong": "Strong"
+   },
+   "value": "road"
+  }
+ ],
+ "page": {
+  "name": "Shops",
+  "address": "/online-shops",
+  "title": "Moving an online shop | Soft Landing",
+  "description": "We move your online shop without losing an order. Products, customers and payments are tested before the switch.",
+  "draft": false,
+  "old": [],
+  "inMenu": false
+ },
+ "twins": {},
+ "links": [],
+ "fields": [
+  {
+   "name": "brand",
+   "label": "Name of the site",
+   "value": "Soft Landing"
+  },
+  {
+   "name": "email",
+   "label": "Email",
+   "value": "hello@example.com"
+  },
+  {
+   "name": "formAction",
+   "label": "Form address (optional)",
+   "value": ""
+  },
+  {
+   "name": "footer.facebook",
+   "label": "Facebook",
+   "value": ""
+  },
+  {
+   "name": "footer.instagram",
+   "label": "Instagram",
+   "value": ""
+  },
+  {
+   "name": "footer.x",
+   "label": "X",
+   "value": ""
+  }
+ ],
+ "switches": [
+  {
+   "name": "sample",
+   "label": "This is a sample (hidden from Google)",
+   "value": true
+  }
+ ],
+ "menu": true,
+ "undo": false,
+ "redo": false
+}

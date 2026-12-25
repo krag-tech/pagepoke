@@ -1,0 +1,19 @@
+{
+  "parts": { "steps": "plan", "offer": "offer", "team": "crew", "quotes": "customers", "plans": "fares", "contact": "contact" },
+  "look": {
+    "accent": { "label": "Main colour", "css": "--orange", "text": "#0f2747" },
+    "sky": { "label": "Sky", "css": "--sky", "text": "#0f2747" },
+    "ground": { "label": "Ground", "css": "--ground", "text": "#0f2747" },
+    "letters": { "label": "Letters", "choices": { "road": "Road sign", "soft": "Soft", "strong": "Strong" } }
+  },
+  "fields": {
+    "brand": { "label": "Name of the site" },
+    "email": { "label": "Email", "kind": "email" },
+    "formAction": { "label": "Form address (optional)", "kind": "https", "optional": true },
+    "footer.facebook": { "label": "Facebook", "kind": "https", "optional": true },
+    "footer.instagram": { "label": "Instagram", "kind": "https", "optional": true },
+    "footer.x": { "label": "X", "kind": "https", "optional": true }
+  },
+  "switches": { "sample": "This is a sample (hidden from Google)" },
+  "reserved": ["api", "keystatic"]
+}

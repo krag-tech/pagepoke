@@ -1,62 +1,143 @@
 # Pagepoke
 
-A website editor that works on the page itself: click something and change it. Built for Astro.
+**Click something on your website and change it.** A small editor that works on the page itself, for sites whose content is in files.
 
-| Folder | What it is |
+| Works with | How |
 |---|---|
-| `editor` | Pagepoke, the editor |
-| `src`, `content`, `public` | Soft Landing, the sample site it edits |
+| Astro | `pagepoke/astro` |
+| Vite, Express, any Node server | `serve()` and `forward()` |
+| Sroute and Karch | `Sroute::add($app, $editor)` |
+| Any PHP 8.1 site | `$editor->run()` |
 
-    npm install
-    npm run dev      # open http://localhost:4321 and press "Edit this page"
-    npm run build    # the finished site is in dist
+It is not on npm or Packagist yet. Try the examples:
+
+```sh
+npm install && npm run dev                                  # Astro, http://localhost:4321
+php -S localhost:8000 -t examples/php/public examples/php/public/index.php   # PHP
+```
+
+Then press **Edit this page**.
 
 - **Click any text** and type. Enter saves, Escape goes back.
 - **Select words** in a longer text for bold, italic or a link.
-- **Click a button or menu word** to change it, and choose where it goes from the list. Links remember the part, so they keep working when things move.
+- **Click a button or menu word** to change it, and choose where it goes.
 - **Click a photo** to replace it.
 - **Drag the handle** beside a block to move it. Press the handle to copy or delete the block.
-- **Point at a section** for arrows that move it, and a button that hides it.
-- **Pages** lists every page and adds new ones, empty or as a copy.
-- **This page** holds the address, the texts for Google, and whether the page is shown and in the menu.
-- **Parts, Look and Site** hold the hidden sections, the colours and letters, and the email and social links.
-- **Phone** shows the page on a phone. Cmd+Z and Cmd+Shift+Z undo and redo.
+- **Pages** and **This page** add, hide, move and delete pages.
+- Cmd+Z undoes everything, also a deleted page.
 
-Everything is saved in `content/site.yaml` and `content/pages`, so every change shows up in Git. There is also a form editor at `/keystatic`.
+## 1. Mark what can change
 
-The editor runs only with `npm run dev` on your own computer. The published site is plain files, without a login, a database or the editor.
-
-Before going live, turn off "This is a sample" under Site, set `SITE_URL` when building, and add a form address if you don't want messages to open an email app.
-
-## How the page tells Pagepoke what can change
-
-Marks are added only while editing, and never reach the published site:
+Pagepoke doesn't care how your page is made. It reads these marks:
 
 | Mark | Meaning |
 |---|---|
+| `<html data-page="home">` | The hidden name of this page |
 | `data-edit="hero.title"` | Text you can type over |
-| `data-rich` | The text may have bold, italic and links |
+| `data-rich` | That text may have bold, italic and links |
 | `data-item="team.people.0"` | A block you can move, copy or delete |
 | `data-photo="team.people.0.photo"` | A picture you can replace |
 | `data-part="team"` | A section you can move or hide |
-| `data-goes="hero.buttonTo"` | A link whose target you choose from a list |
+| `data-goes="hero.buttonTo" data-to="part:contact"` | A link whose target you choose |
 
-## Pages and addresses
+Write them only while editing, so visitors never get them. After a change Pagepoke loads the page again and swaps the `header`, `main` and `footer` that are directly in `body`.
 
-Each page is one file in `content/pages`. The file name is the page's hidden name, and it never changes. The address can.
+## 2. Keep the content in files
 
-- **Links keep the hidden name**, such as `page:home#plans` or `part:contact`, so a new address never breaks one. Type or pick one of your own addresses in a text and Pagepoke does the same there.
-- **A changed address forwards by itself.** The old address is kept with the page it leads to, so forwards never go in a chain or a circle.
-- **Deleting a page** first shows the links that lead to it, and asks where its visitors should go.
-- **A new page stays hidden** until it has its own title and description. Links to a hidden page don't show, and buttons open the email instead.
-- **The build stops** when two pages share an address or a link leads nowhere.
+`content/site.yaml` has what every page shares, and `content/pages/home.yaml` is a page. PHP uses the same files as `.json`.
 
-On Cloudflare and Netlify the forwards are real 301s, through `_redirects`. On other hosts a small page at the old address does the same.
+```yaml
+name: Prices
+address: /prices
+title: Prices | My site
+description: What everything costs.
+order: [plans, team]          # the parts that can be moved
+hero: { title: Fair prices, text: "See [our work](page:home#team).", button: Write to us, buttonTo: email }
+plans: { visible: true, title: Plans, items: [] }
+```
 
-## Where it stands
+A link says **what** it leads to: `page:home`, `page:home#plans`, `part:plans` (on this page), `email` or `url:https://...`. Its key is `to`, or ends with `To`. Longer texts are in `text`, and pictures in `photo`.
 
-Pagepoke is young. Today it is a starter: copy this folder and change the sample site. `editor/save.mjs` still knows the names of the sample's sections, and it runs on your own computer only. It has no login, so don't put the editing server on the internet.
+## 3. Say what the panels show
 
-## Licence
+`pagepoke.json`. Leave out what you don't need, and its panel disappears.
+
+```json
+{
+  "parts": { "plans": "prices", "team": "team" },
+  "look": { "accent": { "label": "Main colour", "css": "--accent", "text": "#14201a" } },
+  "fields": { "brand": { "label": "Name of the site" }, "email": { "label": "Email", "kind": "email" } },
+  "switches": { "sample": "Hide this site from Google" },
+  "reserved": ["api"]
+}
+```
+
+`parts` gives each section its anchor. `text` is the colour of the words on top, so nobody picks a colour they can't be read on. A new page starts as a copy of `content/new-page`.
+
+## 4. Connect it
+
+**Astro.** Editing works in `astro dev`. The published site is plain files, without the editor.
+
+```js
+import pagepoke from 'pagepoke/astro';
+export default defineConfig({ integrations: [pagepoke()] });
+```
+
+**Express.** Add `<script type="module" src="/__edit/pagepoke.js"></script>` for people who may edit.
+
+```js
+import { forward, serve, Site } from 'pagepoke';
+const site = new Site(process.cwd(), config);
+app.use(forward(site), serve(site, { allow: (req) => req.session?.role === 'admin' }));
+```
+
+**PHP.** See [`examples/php`](examples/php).
+
+```php
+$editor = new Editor(new Site("$folder/content", "$folder/public", "$folder/pagepoke.json"), fn () => ($_SESSION['role'] ?? '') === 'admin');
+$editor->run();
+$page = $editor->page($path);
+```
+```php
+<h1<?= $page->edit('hero.title') ?>><?= $page->text('hero.title') ?></h1>
+```
+
+**Karch or Sroute**, in `site/routes.php`:
+
+```php
+Sroute::add($app, new Editor($content, fn () => $app->auth()->user()?->role === 'admin'));
+```
+```html
+<h1{{ 'hero.title' | edit }}>{{ hero.title }}</h1>
+{% for s in services.items %}<li{{ s.at | item }}{{ s.at | edit('title') }}>{{ s.title }}</li>{% endfor %}
+```
+
+**Another PHP framework**: `$editor->answer()` takes the request and gives a status, a type and a body.
+
+## Addresses
+
+- **Links keep the page's hidden name**, so a new address never breaks one.
+- **A changed address forwards by itself**, straight to the page and never in a circle.
+- **Deleting a page** first shows the links to it, and asks where its visitors should go.
+- **A new page stays hidden** until it has its own title and description.
+
+## Safety
+
+- `allow` decides who may edit. Without it, the Node server answers only on your own computer.
+- Another website can't use your login, because the request must come from your own address.
+- When two people edit, the second is told to reload instead of writing over the first.
+- Keep `content` outside the public folder. Photos are checked by their first bytes and get a new name.
+- PHP remembers the last 40 changes. Node forgets them when it stops.
+
+The site must be at the root of its domain, not in a folder.
+
+## Work on Pagepoke
+
+`js/client` is the part in the browser. Run `npm run build -w js` after changing it. `js/node/site.mjs` and `php/src/Site.php` do the same job, and `tests/cases.json` runs on both.
+
+```sh
+npm test
+npm run test:php
+```
 
 MIT. Made by [KRAG](https://krag.lk).

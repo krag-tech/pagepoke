@@ -1,0 +1,13 @@
+{
+    "name": "krag/pagepoke",
+    "description": "Click something on your website and change it. A small editor for PHP sites, with Sroute, Karch, Laravel or nothing at all.",
+    "type": "library",
+    "keywords": ["wysiwyg", "editor", "cms", "sroute", "karch", "php"],
+    "homepage": "https://github.com/krag-tech/pagepoke",
+    "license": "MIT",
+    "authors": [{ "name": "KRAG", "homepage": "https://krag.lk" }],
+    "require": { "php": ">=8.1", "ext-json": "*" },
+    "suggest": { "ext-intl": "Turns letters like é into e in new addresses" },
+    "autoload": { "psr-4": { "Krag\\Pagepoke\\": "php/src/" } },
+    "archive": { "exclude": ["/examples", "/tests", "/js/client", "/js/node", "/node_modules", "/package*.json"] }
+}
