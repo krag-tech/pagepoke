@@ -13,8 +13,11 @@ type State = {
   fields: { name: string; label: string; value: string }[];
   switches: { name: string; label: string; value: boolean }[];
 };
+/** A site without a server sets window.pagepoke before this script runs. Changes then go there and stay in this browser. See local.ts. */
+type Host = { change(c: object): any; state(): State };
+const host = (window as { pagepoke?: Host }).pagepoke;
 /** The page's hidden name. It stays the same when the address changes. */
-const PAGE = document.documentElement.dataset.page ?? '';
+const PAGE = document.documentElement.dataset.page ?? (host ? 'home' : '');
 /** The server answers in the folder this script came from. */
 const SERVER = new URL('.', import.meta.url).pathname.replace(/\/$/, '');
 
@@ -66,6 +69,9 @@ let last: Promise<unknown> = Promise.resolve();
 function send(change: object): Promise<any | null> { const next = last.then(() => sendNow(change)); last = next; return next; }
 async function sendNow(change: object): Promise<any | null> {
   say('Saving…');
+  if (host) {
+    try { const data = host.change(change); say('Saved in this browser'); undo.disabled = !data.undo; redo.disabled = !data.redo; return data; } catch (e) { say((e as Error).message, true); return null; }
+  }
   try {
     const res = await fetch(SERVER, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ page: PAGE, version, ...change }) });
     const data = await res.json();
@@ -80,16 +86,20 @@ async function sendNow(change: object): Promise<any | null> {
 let quiet = 0;
 function say(text: string, bad = false) { said.textContent = text; said.classList.toggle('ed-bad', bad); clearTimeout(quiet); if (!bad && text !== 'Saving…') quiet = setTimeout(() => { said.textContent = ''; }, 2600) as unknown as number; }
 
-/** Shows the page as it was saved, without a blank flash or losing the place. */
-async function refresh() {
-  const next = new DOMParser().parseFromString(await (await fetch(location.pathname, { cache: 'no-store' })).text(), 'text/html');
-  document.title = next.title;
-  const y = scrollY;
+function clear() {
   state = null;
   hideGoes();
   pick(null);
   for (const el of [ring, tint, grip, format, sectionBar]) el.classList.remove('ed-show');
   typing = over = block = section = null;
+}
+/** Shows the page as it was saved, without a blank flash or losing the place. */
+async function refresh() {
+  if (host) { const y = scrollY; clear(); scrollTo({ top: y, behavior: 'instant' }); prepare(); return; } // the host has drawn it already
+  const next = new DOMParser().parseFromString(await (await fetch(location.pathname, { cache: 'no-store' })).text(), 'text/html');
+  document.title = next.title;
+  const y = scrollY;
+  clear();
   document.documentElement.setAttribute('style', next.documentElement.getAttribute('style') ?? '');
   const blocks = (d: Document) => [...d.body.children].filter((e) => e.matches('header, main, footer, [data-refresh]'));
   const [mine, theirs] = [blocks(document), blocks(next)];
@@ -104,7 +114,7 @@ async function refresh() {
 async function change(c: object) {
   const done = await send(c);
   if (!done) return null;
-  if (done.at !== location.pathname && `${done.at}` !== `${location.pathname}/`) { sessionStorage.setItem('ed-open', open); location.assign(done.at); } else await refresh();
+  if (!host && done.at !== location.pathname && `${done.at}` !== `${location.pathname}/`) { sessionStorage.setItem('ed-open', open); location.assign(done.at); } else await refresh();
   return done;
 }
 
@@ -162,6 +172,7 @@ const linkButton = button('Link', 'link', async () => {
   address.value = around('A')?.getAttribute('href') ?? '';
   const s = state ?? await load();
   choose.replaceChildren(new Option('Choose a page…', ''), ...s.pages.map((p) => new Option(p.name, p.at)));
+  choose.hidden = !s.pages.length;
   if (s.pages.some((p) => p.at === address.value)) { choose.value = address.value; address.value = ''; }
   format.classList.add('ed-linking', 'ed-show');
   address.focus();
@@ -214,7 +225,7 @@ async function showGoes(el: HTMLElement) {
   // The menu is the same on every page, so its words always say which page a part is on.
   goesTo.replaceChildren(
     ...(menuWord ? [] : [group('On this page', parts(s.parts, 'part:'))]),
-    group('Pages', s.pages.map((p) => new Option(p.draft ? `${p.name} (not shown)` : p.name, `page:${p.id}`))),
+    ...(!s.pages.length ? [] : [group('Pages', s.pages.map((p) => new Option(p.draft ? `${p.name} (not shown)` : p.name, `page:${p.id}`)))]),
     ...s.pages.filter((p) => menuWord || p.id !== PAGE).map((p) => group(`Parts of ${p.name}`, parts(p.parts.filter((x) => x.visible || to === `page:${p.id}#${x.name}`), `page:${p.id}#`))),
     group('Somewhere else', [new Option('Send an email', 'email'), new Option('Another website…', 'url:')]),
   );
@@ -402,7 +413,7 @@ document.addEventListener('keydown', (e) => {
 });
 
 /* ---------- the bar and its panels ---------- */
-const load = async () => (state = await (await fetch(`${SERVER}?page=${PAGE}`)).json() as State);
+const load = async () => (state = host ? host.state() : await (await fetch(`${SERVER}?page=${PAGE}`)).json() as State);
 const field = (label: string, input: HTMLElement) => { const l = make('label', '', label); l.append(input); return l; };
 const go = (to: string, then = '') => { sessionStorage.setItem('ed-open', then); location.assign(to); };
 /** Saves something from a panel and shows the panel again with what is true now. */
@@ -556,7 +567,7 @@ function setOn(value: boolean) {
       undo.disabled = !s.undo;
       redo.disabled = !s.redo;
       // Only the panels this site has something for.
-      for (const [name, has] of [['Parts', s.parts.length], ['Look', s.look.length], ['Site', s.fields.length + s.switches.length]] as const) bar.querySelector<HTMLElement>(`[data-name="${name}"]`)!.hidden = !has;
+      for (const [name, has] of [['Pages', s.pages.length], ['This page', s.pages.length], ['Phone', !host], ['Parts', s.parts.length], ['Look', s.look.length], ['Site', s.fields.length + s.switches.length]] as const) bar.querySelector<HTMLElement>(`[data-name="${name}"]`)!.hidden = !has;
     }); say(sessionStorage.getItem('ed-say') ?? 'Click any text and type');
     const next = sessionStorage.getItem('ed-open');
     sessionStorage.removeItem('ed-say');
@@ -566,3 +577,5 @@ function setOn(value: boolean) {
 }
 // Inside the phone preview, and where there is no page, show it plain.
 if (window.name === 'pagepoke-plain' || !PAGE) ui.remove(); else setOn(sessionStorage.getItem('ed') === '1');
+// A page can have its own button that starts editing: <button data-pagepoke>.
+document.addEventListener('click', (e) => { if (!on && (e.target as HTMLElement).closest?.('[data-pagepoke]')) { e.preventDefault(); setOn(true); } });

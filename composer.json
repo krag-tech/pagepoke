@@ -3,7 +3,7 @@
     "description": "Click something on your website and change it. A small editor for PHP sites, with Sroute, Karch, Laravel or nothing at all.",
     "type": "library",
     "keywords": ["wysiwyg", "editor", "cms", "sroute", "karch", "php"],
-    "homepage": "https://github.com/krag-tech/pagepoke",
+    "homepage": "https://pagepoke.krag.lk",
     "license": "MIT",
     "authors": [{ "name": "KRAG", "homepage": "https://krag.lk" }],
     "require": { "php": ">=8.1", "ext-json": "*" },

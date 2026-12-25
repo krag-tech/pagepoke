@@ -4,17 +4,49 @@
   "description": "Click something on your website and change it. A small editor for sites whose content is in files.",
   "type": "module",
   "license": "MIT",
-  "homepage": "https://github.com/krag-tech/pagepoke",
-  "repository": { "type": "git", "url": "git+https://github.com/krag-tech/pagepoke.git", "directory": "js" },
-  "keywords": ["wysiwyg", "editor", "cms", "astro", "express", "vite"],
-  "engines": { "node": ">=20" },
-  "exports": {
-    ".": { "types": "./node/index.d.ts", "default": "./node/index.mjs" },
-    "./astro": { "types": "./node/astro.d.ts", "default": "./node/astro.mjs" },
-    "./client": "./dist/pagepoke.js"
+  "homepage": "https://pagepoke.krag.lk",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/krag-tech/pagepoke.git",
+    "directory": "js"
   },
-  "files": ["dist", "node"],
-  "scripts": { "build": "esbuild client/client.ts --bundle --minify --format=esm --target=es2022 --loader:.css=text --outfile=dist/pagepoke.js" },
-  "dependencies": { "yaml": "^2.9.1" },
-  "devDependencies": { "esbuild": "^0.28.0" }
+  "keywords": [
+    "wysiwyg",
+    "editor",
+    "cms",
+    "astro",
+    "express",
+    "vite"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "exports": {
+    ".": {
+      "types": "./node/index.d.ts",
+      "default": "./node/index.mjs"
+    },
+    "./astro": {
+      "types": "./node/astro.d.ts",
+      "default": "./node/astro.mjs"
+    },
+    "./client": "./dist/pagepoke.js",
+    "./local": {
+      "types": "./node/local.d.ts",
+      "default": "./dist/local.js"
+    }
+  },
+  "files": [
+    "dist",
+    "node"
+  ],
+  "scripts": {
+    "build": "esbuild client/client.ts --bundle --minify --format=esm --target=es2022 --loader:.css=text --outfile=dist/pagepoke.js && esbuild client/local.ts --bundle --minify --format=esm --target=es2022 --outfile=dist/local.js"
+  },
+  "dependencies": {
+    "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.0"
+  }
 }

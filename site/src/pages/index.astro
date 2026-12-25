@@ -1,0 +1,142 @@
+---
+import '@fontsource-variable/anybody/standard.css';
+import '@fontsource-variable/atkinson-hyperlegible-next';
+import '@fontsource-variable/jetbrains-mono';
+import '../site.css';
+import { Code } from 'astro:components';
+import { content } from '../content';
+import { draw, paint } from '../draw';
+const title = 'Pagepoke | Click your website and change it';
+const description = 'A small open-source editor that sits on your own website. Click a text and type, drag blocks, choose where buttons go. For Astro, Node and PHP sites.';
+const site = 'https://pagepoke.krag.lk/';
+const github = 'https://github.com/krag-tech/pagepoke';
+const schema = JSON.stringify({ '@context': 'https://schema.org', '@type': 'SoftwareSourceCode', name: 'Pagepoke', description, codeRepository: github, programmingLanguage: ['JavaScript', 'PHP'], license: 'https://opensource.org/license/mit', url: site, author: { '@type': 'Organization', name: 'KRAG', url: 'https://krag.lk' } });
+const code: [string, string, string, string][] = [
+  ['Astro', 'js', `// astro.config.mjs
+import pagepoke from 'pagepoke/astro';
+
+export default defineConfig({
+  integrations: [pagepoke()],
+});`, 'Edit while you work with astro dev. The published site is plain files, without the editor.'],
+  ['PHP', 'php', `$editor = new Editor(
+    new Site("$folder/content", "$folder/public", "$folder/pagepoke.json"),
+    fn () => ($_SESSION['role'] ?? '') === 'admin',
+);
+$editor->run();
+$page = $editor->page($path);`, 'Any PHP 8.1 site. Edit online, behind the login you already have.'],
+  ['Karch', 'php', `// site/routes.php
+Sroute::add($app, new Editor(
+    $content,
+    fn () => $app->auth()->user()?->role === 'admin',
+));`, 'One call adds the pages, the old addresses and the editor. Karch brings the login. Sroute works the same way with your own login.'],
+  ['Node', 'js', `const site = new Site(process.cwd(), config);
+
+app.use(forward(site));
+app.use(serve(site, {
+  allow: (req) => req.session?.role === 'admin',
+}));`, 'For a server that takes (req, res, next), such as Express.'],
+];
+const mark = `<h1 data-edit="hero.title">Fair prices</h1>
+<p data-edit="hero.text" data-rich>Pay once, keep it.</p>
+<li data-item="team.0">...</li>`;
+---
+<!doctype html>
+<html lang="en" style={paint(content)}>
+  <head>
+    <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title><meta name="description" content={description} />
+    <link rel="canonical" href={site} /><link rel="icon" href="/favicon.svg" type="image/svg+xml" /><link rel="sitemap" href="/sitemap-index.xml" /><meta name="theme-color" content="#ff6fb0" />
+    <meta property="og:type" content="website" /><meta property="og:site_name" content="Pagepoke" /><meta property="og:title" content={title} /><meta property="og:description" content={description} /><meta property="og:url" content={site} />
+    <meta property="og:image" content={`${site}share.jpg`} /><meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" /><meta property="og:image:alt" content="Pagepoke. Poke the page. It changes." /><meta name="twitter:card" content="summary_large_image" />
+    <script is:inline type="application/ld+json" set:html={schema} />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header><div class="wrap"><a class="logo" href="/">Pagepoke</a><nav aria-label="Main"><a href="#connect">Connect it</a><a href={github}>GitHub</a></nav></div></header>
+    <main id="main">
+      <div id="poke" set:html={draw(content)} />
+      <section class="connect" id="connect"><div class="wrap">
+        <h2>Mark it, then connect it</h2>
+        <p class="lead">Your page stays yours. Pagepoke only needs to know what may change, so you mark it. Your texts live in plain files next to your code.</p>
+        <div class="codes">
+          <figure class="marks"><figcaption>1. Mark what may change</figcaption><Code code={mark} lang="html" theme="dracula-soft" /></figure>
+          <div class="tabs"><p>2. Connect it to your site</p>
+            {code.map(([name], i) => <input type="radio" name="kind" id={`k${i}`} checked={i === 0} class="pick" /><label for={`k${i}`}>{name}</label>)}
+            {code.map(([name, lang, text, note]) => <figure aria-label={name}><Code code={text} lang={lang as 'js'} theme="dracula-soft" /><figcaption>{note}</figcaption></figure>)}
+          </div>
+        </div>
+        <div class="now"><p><strong>Pagepoke is new.</strong> It isn’t on npm or Packagist yet, so today you copy it from GitHub. It’s free, under the MIT licence.</p><a class="btn" href={github}>See it on GitHub</a></div>
+      </div></section>
+    </main>
+    <footer><div class="wrap"><p>Made by <a href="https://krag.lk">KRAG</a> in Sri Lanka</p><p>Also from us: <a href="https://sroute.krag.lk">Sroute</a>, <a href="https://karch.krag.lk">Karch</a></p></div></footer>
+    <script>
+      import { local } from 'pagepoke/local';
+      import { config, content, type Content } from '../content';
+      import { draw, paint } from '../draw';
+      const box = document.querySelector<HTMLElement>('#poke')!;
+
+      /* ---------- the list of things to try ---------- */
+      const tries = { text: 'Change a text', move: 'Drag a block', to: 'Send a button somewhere else', look: 'Paint the page', undo: 'Undo it all' };
+      const done = new Set<string>();
+      function list() {
+        box.querySelector('[data-tries]')!.replaceChildren(...Object.entries(tries).map(([key, label]) => { const li = document.createElement('li'); li.textContent = label; li.classList.toggle('done', done.has(key)); if (done.has(key)) li.setAttribute('aria-label', `${label}, done`); return li; }));
+        box.querySelector<HTMLElement>('[data-again]')!.hidden = !changed();
+      }
+      const changed = () => !!localStorage.getItem('pagepoke-demo');
+      document.addEventListener('click', (e) => { if ((e.target as HTMLElement).closest('[data-again]')) { localStorage.removeItem('pagepoke-demo'); sessionStorage.removeItem('ed'); location.reload(); } }, true);
+
+      /* ---------- the page without a server ---------- */
+      const show = (c: Content) => {
+        box.innerHTML = draw(c);
+        for (const [name, value] of Object.entries(paint(c))) document.documentElement.style.setProperty(name, value);
+        list();
+        letters();
+      };
+
+      /* ---------- the headline gives way under the pointer ---------- */
+      const still = matchMedia('(prefers-reduced-motion: reduce)');
+      const editing = () => document.documentElement.classList.contains('ed-editing');
+      let keys: HTMLElement[] = [];
+      function letters() {
+        keys = [];
+        const h1 = box.querySelector<HTMLElement>('h1')!;
+        const text = h1.textContent!;
+        if (editing() || still.matches) { h1.textContent = text; h1.removeAttribute('aria-label'); return; }
+        h1.setAttribute('aria-label', text);
+        h1.replaceChildren(...text.split(' ').flatMap((word, i) => {
+          const w = document.createElement('span');
+          w.className = 'word';
+          w.ariaHidden = 'true';
+          for (const l of word) { const k = document.createElement('span'); k.textContent = l; w.append(k); keys.push(k); }
+          return i ? [document.createTextNode(' '), w] : [w];
+        }));
+      }
+      function press(x: number, y: number) {
+        for (const k of keys) {
+          const r = k.parentElement!.getBoundingClientRect();
+          const near = Math.max(0, 1 - Math.hypot((x - r.left - k.offsetLeft + (k.parentElement as HTMLElement).offsetLeft - k.offsetWidth / 2) / 150, (y - r.top - r.height / 2) / 120));
+          k.style.setProperty('--press', near.toFixed(2));
+        }
+      }
+      document.addEventListener('pointermove', (e) => { if (keys.length && e.pointerType === 'mouse' && scrollY < innerHeight) press(e.clientX, e.clientY); });
+      // One poke runs across the headline when the page opens.
+      function hello() {
+        const h = box.querySelector('h1')!.getBoundingClientRect();
+        const begin = performance.now();
+        const step = (t: number) => { const p = (t - begin) / 1300; if (p > 1 || editing()) return press(-999, -999); press(h.left - 100 + (h.width + 200) * p, h.top + h.height * (p < 0.5 ? 0.25 : 0.75)); requestAnimationFrame(step); };
+        requestAnimationFrame(step);
+      }
+      new MutationObserver(letters).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+      (window as any).pagepoke = local({ key: 'pagepoke-demo', content, config, draw: show, changed: (op) => { done.add(op); list(); } });
+      list();
+      letters();
+      if (keys.length) void document.fonts.ready.then(hello);
+
+      // The editor itself, the same file as on any other site.
+      const s = document.createElement('script');
+      s.type = 'module';
+      s.src = '/pagepoke.js';
+      document.body.append(s);
+    </script>
+  </body>
+</html>

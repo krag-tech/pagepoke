@@ -9,6 +9,8 @@
 | Sroute and Karch | `Sroute::add($app, $editor)` |
 | Any PHP 8.1 site | `$editor->run()` |
 
+**[Try it on its own page](https://pagepoke.krag.lk)**
+
 It is not on npm or Packagist yet. Try the examples:
 
 ```sh
@@ -113,6 +115,13 @@ Sroute::add($app, new Editor($content, fn () => $app->auth()->user()?->role === 
 ```
 
 **Another PHP framework**: `$editor->answer()` takes the request and gives a status, a type and a body.
+
+**No server at all**, for a demo. Changes stay in the visitor's browser. [`site`](site) is made this way.
+
+```js
+import { local } from 'pagepoke/local';
+window.pagepoke = local({ key: 'my-demo', content, config, draw: (content) => { /* put it on the page */ } });
+```
 
 ## Addresses
 

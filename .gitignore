@@ -10,3 +10,5 @@ vendor/
 examples/php/content/.lock
 examples/php/content/.history.json
 .lock
+site/public/pagepoke.js
+.wrangler/

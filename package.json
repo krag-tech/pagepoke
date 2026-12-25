@@ -2,7 +2,11 @@
   "name": "pagepoke-workspace",
   "private": true,
   "type": "module",
-  "workspaces": ["js", "examples/astro"],
+  "workspaces": [
+    "js",
+    "examples/astro",
+    "site"
+  ],
   "scripts": {
     "dev": "npm run dev -w examples/astro",
     "build": "npm run build -w js && npm run build -w examples/astro",

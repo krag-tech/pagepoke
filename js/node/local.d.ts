@@ -1,0 +1,1 @@
+export function local(options: { key: string; content: any; config: Record<string, any>; draw: (content: any) => void; changed?: (op: string) => void }): { change(c: object): any; state(): any; content(): any; changed(): boolean; reset(): void };

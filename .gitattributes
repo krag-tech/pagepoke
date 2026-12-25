@@ -7,3 +7,4 @@
 /package.json export-ignore
 /package-lock.json export-ignore
 /.node-version export-ignore
+/site export-ignore
