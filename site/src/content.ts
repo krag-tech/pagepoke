@@ -11,8 +11,8 @@ export const content = {
   hero: {
     title: 'Poke the page. It changes.',
     text: 'Pagepoke is a small editor that sits on your own website. Click a text and type. Drag a block. Choose where a button goes. **This page is the demo.**',
-    button: 'Get the code',
-    buttonTo: 'url:https://github.com/krag-tech/pagepoke',
+    button: 'Read the docs',
+    buttonTo: 'url:https://pagepoke.krag.lk/docs/',
   },
   does: {
     visible: true, title: 'What you can poke',

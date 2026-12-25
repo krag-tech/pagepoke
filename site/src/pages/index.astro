@@ -11,30 +11,30 @@ const description = 'A small open-source editor that sits on your own website. C
 const site = 'https://pagepoke.krag.lk/';
 const github = 'https://github.com/krag-tech/pagepoke';
 const schema = JSON.stringify({ '@context': 'https://schema.org', '@type': 'SoftwareSourceCode', name: 'Pagepoke', description, codeRepository: github, programmingLanguage: ['JavaScript', 'PHP'], license: 'https://opensource.org/license/mit', url: site, author: { '@type': 'Organization', name: 'KRAG', url: 'https://krag.lk' } });
-const code: [string, string, string, string][] = [
+const code: [string, string, string, string, string][] = [
   ['Astro', 'js', `// astro.config.mjs
 import pagepoke from 'pagepoke/astro';
 
 export default defineConfig({
   integrations: [pagepoke()],
-});`, 'Edit while you work with astro dev. The published site is plain files, without the editor.'],
+});`, 'Edit while you work with astro dev. The published site is plain files, without the editor.', 'astro'],
   ['PHP', 'php', `$editor = new Editor(
     new Site("$folder/content", "$folder/public", "$folder/pagepoke.json"),
     fn () => ($_SESSION['role'] ?? '') === 'admin',
 );
 $editor->run();
-$page = $editor->page($path);`, 'Any PHP 8.1 site. Edit online, behind the login you already have.'],
+$page = $editor->page($path);`, 'Any PHP 8.1 site. Edit online, behind the login you already have.', 'php'],
   ['Karch', 'php', `// site/routes.php
 Sroute::add($app, new Editor(
     $content,
     fn () => $app->auth()->user()?->role === 'admin',
-));`, 'One call adds the pages, the old addresses and the editor. Karch brings the login. Sroute works the same way with your own login.'],
+));`, 'One call adds the pages, the old addresses and the editor. Karch brings the login. Sroute works the same way with your own login.', 'karch'],
   ['Node', 'js', `const site = new Site(process.cwd(), config);
 
 app.use(forward(site));
 app.use(serve(site, {
   allow: (req) => req.session?.role === 'admin',
-}));`, 'For a server that takes (req, res, next), such as Express.'],
+}));`, 'For a server that takes (req, res, next), such as Express.', 'node'],
 ];
 const mark = `<h1 data-edit="hero.title">Fair prices</h1>
 <p data-edit="hero.text" data-rich>Pay once, keep it.</p>
@@ -52,7 +52,7 @@ const mark = `<h1 data-edit="hero.title">Fair prices</h1>
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
-    <header><div class="wrap"><a class="logo" href="/">Pagepoke</a><nav aria-label="Main"><a href="#connect">Connect it</a><a href={github}>GitHub</a></nav></div></header>
+    <header><div class="wrap"><a class="logo" href="/">Pagepoke</a><nav aria-label="Main"><a href="/docs/">Docs</a><a href={github}>GitHub</a></nav></div></header>
     <main id="main">
       <div id="poke" set:html={draw(content)} />
       <section class="connect" id="connect"><div class="wrap">
@@ -62,10 +62,10 @@ const mark = `<h1 data-edit="hero.title">Fair prices</h1>
           <figure class="marks"><figcaption>1. Mark what may change</figcaption><Code code={mark} lang="html" theme="dracula-soft" /></figure>
           <div class="tabs"><p>2. Connect it to your site</p>
             {code.map(([name], i) => <input type="radio" name="kind" id={`k${i}`} checked={i === 0} class="pick" /><label for={`k${i}`}>{name}</label>)}
-            {code.map(([name, lang, text, note]) => <figure aria-label={name}><Code code={text} lang={lang as 'js'} theme="dracula-soft" /><figcaption>{note}</figcaption></figure>)}
+            {code.map(([name, lang, text, note, guide]) => <figure aria-label={name}><Code code={text} lang={lang as 'js'} theme="dracula-soft" /><figcaption>{note} <a href={`/docs/${guide}/`}>Step by step for {name}</a></figcaption></figure>)}
           </div>
         </div>
-        <div class="now"><p><strong>Pagepoke is new.</strong> It isn’t on npm or Packagist yet, so today you copy it from GitHub. It’s free, under the MIT licence.</p><a class="btn" href={github}>See it on GitHub</a></div>
+        <div class="now"><p><strong>This is the short version.</strong> The docs build a whole page with you in about ten minutes. Pagepoke is new, free and under the MIT licence.</p><div class="go"><a class="btn" href="/docs/">Read the docs</a><a class="btn quiet" href={github}>GitHub</a></div></div>
       </div></section>
     </main>
     <footer><div class="wrap"><p>Made by <a href="https://krag.lk">KRAG</a> in Sri Lanka</p><p>Also from us: <a href="https://sroute.krag.lk">Sroute</a>, <a href="https://karch.krag.lk">Karch</a></p></div></footer>

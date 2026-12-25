@@ -1,0 +1,6 @@
+@import '@fontsource-variable/anybody/standard.css';
+@import '@fontsource-variable/atkinson-hyperlegible-next';
+@import '@fontsource-variable/jetbrains-mono';
+:root { --sl-font: 'Atkinson Hyperlegible Next Variable'; --sl-font-mono: 'JetBrains Mono Variable'; --sl-color-accent-low: #55184b; --sl-color-accent: #ff6fb0; --sl-color-accent-high: #ffc7e0; --sl-text-body: 1.06rem; }
+:root[data-theme='light'] { --sl-color-accent-low: #ffe0ee; --sl-color-accent: #b8156a; --sl-color-accent-high: #6d0a3e; }
+h1, h2, h3, .site-title { font-family: 'Anybody Variable', system-ui, sans-serif; font-stretch: 112%; letter-spacing: -0.02em; }
