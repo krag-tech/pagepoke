@@ -12,3 +12,6 @@ examples/php/content/.history.json
 .lock
 site/public/pagepoke.js
 .wrangler/
+js/README.md
+js/LICENSE
+*.tgz

@@ -26,6 +26,10 @@ test('who may do what', async () => {
   assert.equal(await status('/__edit', 'POST', { 'content-type': 'application/json' }, body), 403);
   assert.equal(await status('/__edit', 'POST', { ...mine, 'content-type': 'text/plain' }, body), 403);
   assert.equal(await status('/__edit', 'GET', { host: 'my.site' }), 403, 'without a login, only this computer');
+  assert.equal(await status('/__edit', 'GET', { 'x-forwarded-for': '1.2.3.4' }), 403, 'not behind a proxy');
+  process.env.NODE_ENV = 'production';
+  assert.equal(await status('/__edit', 'GET'), 403, 'not on a live server');
+  delete process.env.NODE_ENV;
   assert.equal(await status('/__edit', 'POST', mine, '{'), 400);
   assert.equal(await status('/edit', 'GET'), 403);
   assert.equal(await status('/edit', 'GET', { 'x-role': 'admin', host: 'my.site' }), 200);

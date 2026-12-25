@@ -8,7 +8,7 @@ export type Config = {
 export class EditError extends Error {}
 export class Behind extends EditError {}
 export class Site {
-  constructor(root: string, config?: Config);
+  constructor(root: string, config?: Config | string);
   change(request: unknown): Record<string, unknown>;
   state(page?: string): Record<string, unknown>;
   forwards(): Record<string, string>;
@@ -22,3 +22,17 @@ export function split(to: string): { page: string; part?: string } | null;
 export function slash(address: string): string;
 export function place(to: string, places: Places, here: string): { href: string; gone: boolean };
 export function rich(text: string, find?: (to: string) => string | null): string;
+type Marks = Record<string, string>;
+export class Page {
+  readonly id: string; readonly data: any; readonly site: any; readonly editing: boolean;
+  get(where: string): any;
+  each(where: string): string[];
+  rich(where: string): string;
+  parts(): string[];
+  menu(): { at: string; label: string; href: string; gone: boolean; current: boolean }[];
+  edit(where: string): Marks; editRich(where: string): Marks; item(where: string): Marks; photo(where: string): Marks;
+  part(name: string): Marks; link(where: string): Marks & { href: string }; html(): Marks;
+}
+export function openPage(site: Site, address: string | undefined, options?: { editing?: boolean }): Page | null;
+export function allPages(site: Site, options?: { editing?: boolean }): { id: string; address: string; name: string }[];
+export function attributes(marks: Marks): string;

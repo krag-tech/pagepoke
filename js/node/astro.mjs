@@ -11,7 +11,7 @@ export default function pagepoke(config = 'pagepoke.json', { route: file = '[...
   let dev = false;
   let root = process.cwd();
   let web;
-  const open = () => new Site(root, typeof config === 'string' ? JSON.parse(fs.readFileSync(path.join(root, config), 'utf8')) : config);
+  const open = () => new Site(root, config);
   return {
     name: 'pagepoke',
     hooks: {

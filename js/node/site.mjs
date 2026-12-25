@@ -49,9 +49,10 @@ class Draft {
 
 export class Site {
   /** @param {string} root the project folder
-   * @param {object} config see "pagepoke.json" in the README */
+   * @param {object | string} config the settings, or the file they are in: 'pagepoke.json' */
   constructor(root, config = {}) {
     this.root = root;
+    if (typeof config === 'string') config = JSON.parse(fs.readFileSync(path.join(root, config), 'utf8'));
     this.config = { parts: {}, look: {}, fields: {}, switches: {}, reserved: [], ...config };
     this.dir = path.join(root, this.config.content ?? 'content');
     this.photos = path.join(root, this.config.public ?? 'public', 'photos');

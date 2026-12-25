@@ -41,7 +41,8 @@
     "node"
   ],
   "scripts": {
-    "build": "esbuild client/client.ts --bundle --minify --format=esm --target=es2022 --loader:.css=text --outfile=dist/pagepoke.js && esbuild client/local.ts --bundle --minify --format=esm --target=es2022 --outfile=dist/local.js"
+    "build": "esbuild client/client.ts --bundle --minify --format=esm --target=es2022 --loader:.css=text --outfile=dist/pagepoke.js && esbuild client/local.ts --bundle --minify --format=esm --target=es2022 --outfile=dist/local.js",
+    "prepack": "cp ../README.md ../LICENSE . && npm run build"
   },
   "dependencies": {
     "yaml": "^2.9.1"

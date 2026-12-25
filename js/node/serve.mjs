@@ -2,7 +2,11 @@
 import fs from 'node:fs';
 import { EditError, Behind } from './site.mjs';
 
-const local = (host) => /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(host ?? '');
+/** Really from this computer? The name alone can be faked, so look at the connection too, and never say yes on a live server or behind a proxy. */
+const local = (req) => /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(req.headers.host ?? '')
+  && /^(127\.|::1$|::ffff:127\.)/.test(req.socket?.remoteAddress ?? '')
+  && !['x-forwarded-for', 'x-forwarded-host', 'x-real-ip', 'forwarded', 'via'].some((h) => h in req.headers)
+  && process.env.NODE_ENV !== 'production';
 const from = (origin) => { try { return new URL(origin).host; } catch { return ''; } };
 const script = new URL('../dist/pagepoke.js', import.meta.url);
 
@@ -16,7 +20,7 @@ export function serve(site, { path = '/__edit', allow } = {}) {
     if (url.pathname === `${path}/pagepoke.js`) { res.setHeader('content-type', 'text/javascript; charset=utf-8'); res.setHeader('cache-control', 'no-cache'); res.end(fs.readFileSync(script)); return; }
     if (url.pathname.replace(/\/$/, '') !== path) return next?.();
     try {
-      if (!(allow ? await allow(req) : local(req.headers.host))) return answer(403, { error: 'You may not edit this site.' });
+      if (!(allow ? await allow(req) : local(req))) return answer(403, { error: 'You may not edit this site.' });
       if (req.method === 'GET') return answer(200, site.state(url.searchParams.get('page') ?? 'home'));
       // Another website open in the same browser must not be able to change this one.
       if (req.method !== 'POST' || !req.headers.origin || from(req.headers.origin) !== req.headers.host || !String(req.headers['content-type']).startsWith('application/json')) return answer(403, { error: 'Not allowed.' });
