@@ -17,14 +17,16 @@ A website editor that works on the page itself: click something and change it. B
 - **Click a photo** to replace it.
 - **Drag the handle** beside a block to move it. Press the handle to copy or delete the block.
 - **Point at a section** for arrows that move it, and a button that hides it.
-- **Parts, Look and Page** hold the hidden sections, the colours and letters, and the texts for Google.
+- **Pages** lists every page and adds new ones, empty or as a copy.
+- **This page** holds the address, the texts for Google, and whether the page is shown and in the menu.
+- **Parts, Look and Site** hold the hidden sections, the colours and letters, and the email and social links.
 - **Phone** shows the page on a phone. Cmd+Z and Cmd+Shift+Z undo and redo.
 
-Everything is saved in `content/page.yaml`, so every change shows up in Git. There is also a form editor at `/keystatic`.
+Everything is saved in `content/site.yaml` and `content/pages`, so every change shows up in Git. There is also a form editor at `/keystatic`.
 
 The editor runs only with `npm run dev` on your own computer. The published site is plain files, without a login, a database or the editor.
 
-Before going live, turn off "This is sample content" in `/keystatic`, set `SITE_URL` when building, and add a form address if you don't want messages to open an email app.
+Before going live, turn off "This is a sample" under Site, set `SITE_URL` when building, and add a form address if you don't want messages to open an email app.
 
 ## How the page tells Pagepoke what can change
 
@@ -39,4 +41,22 @@ Marks are added only while editing, and never reach the published site:
 | `data-part="team"` | A section you can move or hide |
 | `data-goes="hero.buttonTo"` | A link whose target you choose from a list |
 
-Links store what they point to, such as `part:plans`, and never the address. When an address changes, the links still work.
+## Pages and addresses
+
+Each page is one file in `content/pages`. The file name is the page's hidden name, and it never changes. The address can.
+
+- **Links keep the hidden name**, such as `page:home#plans` or `part:contact`, so a new address never breaks one. Type or pick one of your own addresses in a text and Pagepoke does the same there.
+- **A changed address forwards by itself.** The old address is kept with the page it leads to, so forwards never go in a chain or a circle.
+- **Deleting a page** first shows the links that lead to it, and asks where its visitors should go.
+- **A new page stays hidden** until it has its own title and description. Links to a hidden page don't show, and buttons open the email instead.
+- **The build stops** when two pages share an address or a link leads nowhere.
+
+On Cloudflare and Netlify the forwards are real 301s, through `_redirects`. On other hosts a small page at the old address does the same.
+
+## Where it stands
+
+Pagepoke is young. Today it is a starter: copy this folder and change the sample site. `editor/save.mjs` still knows the names of the sample's sections, and it runs on your own computer only. It has no login, so don't put the editing server on the internet.
+
+## Licence
+
+MIT. Made by [KRAG](https://krag.lk).

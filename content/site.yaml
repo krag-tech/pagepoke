@@ -1,0 +1,24 @@
+sample: true
+brand: Soft Landing
+email: hello@example.com
+formAction: ''
+look:
+  accent: '#ff6b1a'
+  sky: '#8fd0f7'
+  ground: '#76ae58'
+  letters: road
+nav:
+  - label: Plan
+    to: page:home#steps
+  - label: Crew
+    to: page:home#team
+  - label: Fares
+    to: page:home#plans
+  - label: Shops
+    to: page:shops
+  - label: Contact
+    to: page:home#contact
+footer:
+  facebook: ''
+  instagram: ''
+  x: ''

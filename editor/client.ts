@@ -1,10 +1,21 @@
 import './editor.css';
 import { goodLink } from '../src/rich';
 
-type State = { parts: { name: string; title: string; visible: boolean }[]; look: Record<string, string>; page: Record<string, string>; undo: boolean; redo: boolean };
+type Part = { name: string; title: string; visible: boolean };
+type State = {
+  id: string; parts: Part[]; look: Record<string, string>; undo: boolean; redo: boolean;
+  pages: { id: string; name: string; address: string; at: string; draft: boolean; parts: Part[] }[];
+  page: { name: string; address: string; title: string; description: string; draft: boolean; old: string[]; inMenu: boolean };
+  twins: { title?: string; description?: string };
+  links: { words: string; on: string }[];
+  site: Record<string, string | boolean>;
+};
+/** The page's hidden name. It stays the same when the address changes. */
+const PAGE = document.documentElement.dataset.page ?? '';
 
 const icons: Record<string, string> = {
   undo: 'M9 7 4 12l5 5M4 12h10a6 6 0 0 1 6 6', redo: 'M15 7l5 5-5 5M20 12H10a6 6 0 0 0-6 6', parts: 'M4 6h16M4 12h16M4 18h10', look: 'M12 3a9 9 0 1 0 0 18c2 0 2-2 1-3s0-3 2-3h3a3 3 0 0 0 3-3 9 9 0 0 0-9-9ZM7.500 11h.01M11 7h.01M16 8h.01',
+  site: 'M4 12h16M12 4c5 5 5 11 0 16-5-5-5-11 0-16ZM12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Z', pages: 'M8 7V3h12v14h-4M4 7h12v14H4Z',
   page: 'M6 3h8l4 4v14H6ZM14 3v4h4M9 12h6M9 16h6', phone: 'M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1ZM11 18h2', copy: 'M9 9h11v11H9ZM5 15H4V4h11v1', trash: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13', up: 'M12 19V5M6 11l6-6 6 6', down: 'M12 5v14M6 13l6 6 6-6', hide: 'M3 3l18 18M10 6c5-1 9 3 11 6-1 2-2 3-3 4M7 8c-2 1-3 2-4 4 3 5 8 7 13 5', link: 'M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1', photo: 'M4 6h16v13H4ZM8 11h.01M5 18l5-5 3 3 3-3 4 4',
 };
 const make = <K extends keyof HTMLElementTagNameMap>(tag: K, className = '', text = '') => { const e = document.createElement(tag); if (className) e.className = className; if (text) e.textContent = text; return e; };
@@ -44,7 +55,7 @@ let state: State | null = null;
 async function send(change: object): Promise<any | null> {
   say('Saving…');
   try {
-    const res = await fetch('/__edit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(change) });
+    const res = await fetch('/__edit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ page: PAGE, ...change }) });
     const data = await res.json();
     if (!res.ok) { say(data.error, true); return null; }
     say('Saved');
@@ -59,6 +70,7 @@ function say(text: string, bad = false) { said.textContent = text; said.classLis
 /** Shows the page as it was saved, without a blank flash or losing the place. */
 async function refresh() {
   const next = new DOMParser().parseFromString(await (await fetch(location.pathname, { cache: 'no-store' })).text(), 'text/html');
+  document.title = next.title;
   const y = scrollY;
   state = null;
   hideGoes();
@@ -71,7 +83,13 @@ async function refresh() {
   prepare();
   for (const f of phone.querySelectorAll('iframe')) f.contentWindow?.location.reload();
 }
-const change = async (c: object) => { if (await send(c)) await refresh(); };
+/** Saves, then shows the result. When the page itself moved, or another page changed, the browser goes there. */
+async function change(c: object) {
+  const done = await send(c);
+  if (!done) return null;
+  if (done.at !== location.pathname && `${done.at}` !== `${location.pathname}/`) { sessionStorage.setItem('ed-open', open); location.assign(done.at); } else await refresh();
+  return done;
+}
 
 /* ---------- text ---------- */
 const escape = (s: string) => s.replace(/[\\*[\]]/g, '\\$&');
@@ -122,22 +140,33 @@ let range: Range | null = null;
 const address = make('input');
 address.placeholder = 'https://';
 address.setAttribute('aria-label', 'Link address');
-const linkButton = button('Link', 'link', () => { range = getSelection()!.rangeCount ? getSelection()!.getRangeAt(0).cloneRange() : null; address.value = around('A')?.getAttribute('href') ?? ''; format.classList.add('ed-linking'); address.focus(); });
-format.append(bold, italic, linkButton, address);
+const linkButton = button('Link', 'link', async () => {
+  range = getSelection()!.rangeCount ? getSelection()!.getRangeAt(0).cloneRange() : null;
+  address.value = around('A')?.getAttribute('href') ?? '';
+  const s = state ?? await load();
+  choose.replaceChildren(new Option('Choose a page…', ''), ...s.pages.map((p) => new Option(p.name, p.at)));
+  if (s.pages.some((p) => p.at === address.value)) { choose.value = address.value; address.value = ''; }
+  format.classList.add('ed-linking', 'ed-show');
+  address.focus();
+  format.classList.add('ed-show'); // leaving the text hides this bar
+});
+const choose = make('select');
+choose.setAttribute('aria-label', 'Choose a page');
+choose.onchange = () => { address.value = choose.value; saveLink(true); };
+format.append(bold, italic, linkButton, choose, address);
 for (const b of [bold, italic, linkButton]) b.onmousedown = (e) => e.preventDefault(); // keeps the words selected
 const around = (tag: string) => { const n = getSelection()?.anchorNode; return (n instanceof Element ? n : n?.parentElement)?.closest(tag) ?? null; };
-address.onkeydown = (e) => {
-  if (e.key !== 'Enter' && e.key !== 'Escape') return;
-  e.preventDefault();
+address.onkeydown = (e) => { if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); saveLink(e.key === 'Enter'); } };
+function saveLink(keep: boolean) {
   const el = (range?.commonAncestorContainer instanceof Element ? range.commonAncestorContainer : range?.commonAncestorContainer.parentElement)?.closest<HTMLElement>('[data-edit]');
   let to = address.value.trim();
   if (to && !goodLink(to) && /^[\w-]+(\.[\w-]+)+/.test(to)) to = `https://${to}`;
-  if (e.key === 'Enter' && to && !goodLink(to)) { say('That link isn’t right. Try https://example.com', true); return; }
+  if (keep && to && !goodLink(to)) { say('That link isn’t right. Try https://example.com', true); return; }
   format.classList.remove('ed-linking');
   el?.focus();
   if (range) { const s = getSelection()!; s.removeAllRanges(); s.addRange(range); }
-  if (e.key === 'Enter') document.execCommand(to ? 'createLink' : 'unlink', false, to || undefined);
-};
+  if (keep) document.execCommand(to ? 'createLink' : 'unlink', false, to || undefined);
+}
 function showFormat() {
   const s = getSelection();
   const show = on && !!typing && typing.dataset.rich !== undefined && !!s && !s.isCollapsed && typing.contains(s.anchorNode);
@@ -162,8 +191,17 @@ async function showGoes(el: HTMLElement) {
   const s = state ?? await load();
   if (link !== el) return;
   const to = el.dataset.to!;
-  goesTo.replaceChildren(...s.parts.map((p) => new Option(p.visible ? p.title : `${p.title} (hidden)`, `part:${p.name}`)), new Option('Send an email', 'email'), new Option('Another website…', 'url:'));
-  goesTo.value = to.startsWith('url:') ? 'url:' : to;
+  const group = (label: string, options: HTMLOptionElement[]) => { const g = make('optgroup'); g.label = label; g.append(...options); return g; };
+  const parts = (l: Part[], start: string) => l.map((p) => new Option(p.visible ? p.title : `${p.title} (hidden)`, start + p.name));
+  const menuWord = el.dataset.goes!.startsWith('nav.');
+  // The menu is the same on every page, so its words always say which page a part is on.
+  goesTo.replaceChildren(
+    ...(menuWord ? [] : [group('On this page', parts(s.parts, 'part:'))]),
+    group('Pages', s.pages.map((p) => new Option(p.draft ? `${p.name} (not shown)` : p.name, `page:${p.id}`))),
+    ...s.pages.filter((p) => menuWord || p.id !== PAGE).map((p) => group(`Parts of ${p.name}`, parts(p.parts.filter((x) => x.visible || to === `page:${p.id}#${x.name}`), `page:${p.id}#`))),
+    group('Somewhere else', [new Option('Send an email', 'email'), new Option('Another website…', 'url:')]),
+  );
+  goesTo.value = to.startsWith('url:') ? 'url:' : !menuWord && to.startsWith(`page:${PAGE}#`) ? `part:${to.split('#')[1]}` : to;
   web.value = to.startsWith('url:') ? to.slice(4) : '';
   goesBar.classList.toggle('ed-web', to.startsWith('url:'));
   goesBar.classList.add('ed-show');
@@ -247,7 +285,7 @@ menu.append(
 sectionBar.append(
   button('Move this part up', 'up', () => movePart(-1)),
   button('Move this part down', 'down', () => movePart(1)),
-  button('Hide this part', 'hide', () => { if (section) void change({ op: 'show', where: `${section.dataset.part}.visible`, value: false }).then(() => say('Hidden. Bring it back under Parts.')); }),
+  button('Hide this part', 'hide', () => { if (section) void change({ op: 'show', where: `${section.dataset.part}.visible`, value: false }).then((d) => { if (d) say(d.links ? `Hidden. ${d.links === 1 ? 'One link that went' : `${d.links} links that went`} here won’t show it until you bring it back under Parts.` : 'Hidden. Bring it back under Parts.', !!d.links); }); }),
 );
 async function movePart(by: number) {
   const name = section?.dataset.part;
@@ -347,8 +385,19 @@ document.addEventListener('keydown', (e) => {
 });
 
 /* ---------- the bar and its panels ---------- */
-const load = async () => (state = await (await fetch('/__edit')).json() as State);
+const load = async () => (state = await (await fetch(`/__edit?page=${PAGE}`)).json() as State);
 const field = (label: string, input: HTMLElement) => { const l = make('label', '', label); l.append(input); return l; };
+const go = (to: string, then = '') => { sessionStorage.setItem('ed-open', then); location.assign(to); };
+/** Saves something from a panel and shows the panel again with what is true now. */
+async function again(c: object) { const [name, y] = [open, panel.scrollTop]; const done = await change(c); if (done && open === name) { await load(); show(name); panel.scrollTop = y; } return done; }
+function textField(label: string, name: string, value: string, note = '') {
+  const i = make(name === 'description' ? 'textarea' : 'input');
+  i.value = value;
+  i.onchange = async () => { if (!await again({ op: 'text', where: name, value: i.value })) i.value = value; };
+  const f = field(label, i);
+  if (note) f.append(make('small', 'ed-note', note));
+  panel.append(f);
+}
 const panels: Record<string, () => void> = {
   Parts() {
     for (const p of state!.parts) {
@@ -379,17 +428,75 @@ const panels: Record<string, () => void> = {
     s.onchange = () => void change({ op: 'look', where: 'look.letters', value: s.value });
     panel.append(field('Letters', s));
   },
-  Page() {
-    for (const [name, label] of [['title', 'Title in Google'], ['description', 'Description in Google'], ['email', 'Email'], ['formAction', 'Form address (optional)'], ['footer.facebook', 'Facebook'], ['footer.instagram', 'Instagram'], ['footer.x', 'X']]) {
-      const i = make(name === 'description' ? 'textarea' : 'input');
-      i.value = state!.page[name] ?? '';
-      i.onchange = async () => { if (await send({ op: 'text', where: name, value: i.value })) { state!.page[name] = i.value; if (/^footer|email/.test(name)) await refresh(); } else i.value = state!.page[name]; };
-      panel.append(field(label, i));
+  Pages() {
+    const l = make('div', 'ed-list');
+    for (const p of state!.pages) {
+      const a = make('a', '', p.name);
+      a.href = p.at;
+      a.append(make('small', '', p.draft ? 'Not shown yet' : p.address));
+      if (p.id === PAGE) a.setAttribute('aria-current', 'page');
+      l.append(a);
     }
+    const name = make('input');
+    name.maxLength = 60;
+    const from = make('select');
+    from.append(new Option('An empty page', ''), new Option(`A copy of “${state!.page.name}”`, 'copy'));
+    const add = button('Add the page', '', async () => { if (!name.value.trim()) { name.focus(); return say('Give the page a name first.', true); } const done = await send({ op: 'addPage', value: { name: name.value, copy: !!from.value } }); if (done) go(done.at, 'This page'); }, true);
+    add.classList.add('ed-do');
+    name.onkeydown = (e) => { if (e.key === 'Enter') add.click(); };
+    panel.append(l, make('h3', '', 'Add a page'), field('Name', name), field('Start with', from), add);
+  },
+  'This page'() {
+    const { page, twins, links, pages } = state!;
+    const first = PAGE === 'home';
+    const box = (label: string, on: boolean, c: (v: boolean) => object) => { const i = make('input'); i.type = 'checkbox'; i.checked = on; i.onchange = async () => { if (!await again(c(i.checked))) i.checked = on; }; const l = make('label', 'ed-check'); l.append(i, label); panel.append(l); };
+    if (!first) box('Show on the website', !page.draft, (value) => ({ op: 'publish', value }));
+    box('In the menu', page.inMenu, (value) => ({ op: 'menu', value }));
+    textField('Name', 'name', page.name);
+    if (!first) {
+      const i = make('input');
+      i.value = page.address;
+      i.spellcheck = false;
+      i.onchange = async () => { const done = await again({ op: 'address', value: i.value }); if (!done) i.value = page.address; else if (done.forward) sessionStorage.setItem('ed-say', `Moved. ${done.forward} now forwards here, and every link follows.`); };
+      panel.append(field('Address', i));
+      if (page.old.length) {
+        const l = make('div', 'ed-old');
+        l.append(make('span', '', 'These old addresses lead here:'));
+        for (const o of page.old) { const row = make('div', '', o); row.append(button(`Stop forwarding ${o}`, 'trash', () => void again({ op: 'forget', value: o }))); l.append(row); }
+        panel.append(l);
+      }
+    }
+    textField('Title in Google', 'title', page.title, twins.title && `“${twins.title}” has the same title. Give each page its own.`);
+    textField('Description in Google', 'description', page.description, twins.description ? `“${twins.description}” has the same description. Give each page its own.` : page.description ? '' : 'Still empty. Write one before you show this page.');
+    if (first) return;
+    const remove = button('Delete this page', 'trash', () => {
+      const to = make('select');
+      to.append(...pages.filter((p) => p.id !== PAGE && !p.draft).map((p) => new Option(p.name, p.id)));
+      const sure = button('Delete the page', '', async () => { const done = await send({ op: 'deletePage', to: to.value }); if (done) { sessionStorage.setItem('ed-say', 'Deleted. Undo brings it back.'); go(done.at); } }, true);
+      sure.classList.add('ed-do', 'ed-danger');
+      const list = make('ul');
+      for (const l of links.slice(0, 6)) list.append(make('li', '', `“${l.words}” on ${l.on}`));
+      if (links.length > 6) list.append(make('li', '', `and ${links.length - 6} more`));
+      remove.replaceWith(make('h3', '', 'Delete this page?'), make('p', '', links.length ? `${links.length === 1 ? 'One link leads' : `${links.length} links lead`} here:` : 'No links lead here.'), list, field('Send its visitors and links to', to), sure);
+      sure.scrollIntoView({ block: 'end' });
+    }, true);
+    remove.classList.add('ed-quiet');
+    panel.append(remove);
+  },
+  Site() {
+    for (const [name, label] of [['brand', 'Name of the site'], ['email', 'Email'], ['formAction', 'Form address (optional)'], ['footer.facebook', 'Facebook'], ['footer.instagram', 'Instagram'], ['footer.x', 'X']]) textField(label, name, String(state!.site[name] ?? ''));
+    const i = make('input');
+    i.type = 'checkbox';
+    i.checked = !!state!.site.sample;
+    i.onchange = () => void again({ op: 'sample', value: i.checked });
+    const l = make('label', 'ed-check');
+    l.append(i, 'This is a sample (hidden from Google)');
+    panel.append(l);
   },
 };
 let open = '';
-const opener = (name: string, i: string) => { const b = button(name, i, async () => { if (open === name) return closePanel(); await load(); closePanel(); open = name; panel.replaceChildren(make('h2', '', name)); panels[name](); panel.classList.add('ed-show'); b.setAttribute('aria-expanded', 'true'); }, true); b.setAttribute('aria-expanded', 'false'); return b; };
+function show(name: string) { closePanel(); open = name; panel.replaceChildren(make('h2', '', name)); panels[name](); panel.classList.add('ed-show'); [...bar.querySelectorAll<HTMLElement>('[aria-expanded]')].find((b) => b.dataset.name === name)?.setAttribute('aria-expanded', 'true'); }
+const opener = (name: string, i: string) => { const b = button(name, i, async () => { if (open === name) return closePanel(); await load(); show(name); }, true); b.dataset.name = name; b.title = name; b.setAttribute('aria-expanded', 'false'); return b; };
 function closePanel() { open = ''; panel.classList.remove('ed-show'); for (const b of bar.querySelectorAll('[aria-expanded]')) b.setAttribute('aria-expanded', 'false'); }
 const undo = button('Undo', 'undo', () => void change({ op: 'undo' }));
 const redo = button('Redo', 'redo', () => void change({ op: 'redo' }));
@@ -400,9 +507,10 @@ const phoneButton = button('Phone', 'phone', () => {
   phone.classList.toggle('ed-show', show);
   phoneButton.setAttribute('aria-pressed', String(show));
 }, true);
+phoneButton.dataset.name = 'Phone';
 const main = button('Edit this page', '', () => setOn(!on), true);
 main.classList.add('ed-main');
-const extra = [undo, redo, opener('Parts', 'parts'), opener('Look', 'look'), opener('Page', 'page'), phoneButton];
+const extra = [undo, redo, opener('Pages', 'pages'), opener('This page', 'page'), opener('Parts', 'parts'), opener('Look', 'look'), opener('Site', 'site'), phoneButton];
 bar.append(main, ...extra, said);
 
 function setOn(value: boolean) {
@@ -421,7 +529,12 @@ function setOn(value: boolean) {
   phone.classList.remove('ed-show');
   phoneButton.setAttribute('aria-pressed', 'false');
   over = block = section = null;
-  if (on) { sessionStorage.setItem('ed', '1'); draw(); void load().then((s) => { undo.disabled = !s.undo; redo.disabled = !s.redo; }); say('Click any text and type'); } else { sessionStorage.removeItem('ed'); said.textContent = ''; }
+  if (on) { sessionStorage.setItem('ed', '1'); draw(); void load().then((s) => { undo.disabled = !s.undo; redo.disabled = !s.redo; }); say(sessionStorage.getItem('ed-say') ?? 'Click any text and type');
+    const next = sessionStorage.getItem('ed-open');
+    sessionStorage.removeItem('ed-say');
+    sessionStorage.removeItem('ed-open');
+    if (next && panels[next]) void load().then(() => show(next));
+  } else { sessionStorage.removeItem('ed'); said.textContent = ''; }
 }
-// Inside the phone preview, show the plain page.
-if (self !== top) ui.remove(); else setOn(sessionStorage.getItem('ed') === '1');
+// Inside the phone preview, and where there is no page, show it plain.
+if (self !== top || !PAGE) ui.remove(); else setOn(sessionStorage.getItem('ed') === '1');

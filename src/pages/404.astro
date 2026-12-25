@@ -1,0 +1,8 @@
+---
+import Base from '../components/Base.astro';
+import { getSite } from '../content';
+const site = getSite();
+---
+<Base site={site} title={`Page not found | ${site.brand}`}>
+  <section class="hero inner wrap"><h1>No page here</h1><p>The address may be old or mistyped. The menu has everything we have.</p><a class="btn" href="/">Go to the first page</a></section>
+</Base>

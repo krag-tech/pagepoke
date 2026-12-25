@@ -1,24 +1,10 @@
-sample: true
+name: Home
+address: /
+old: []
+draft: false
 title: Soft Landing | Website moves and care
 description: We move your website to better hosting without downtime, then look after it every month.
-brand: Soft Landing
-email: hello@example.com
-formAction: ''
-look:
-  accent: '#ff6b1a'
-  sky: '#8fd0f7'
-  ground: '#76ae58'
-  letters: road
 order: [steps, offer, team, quotes, plans]
-nav:
-  - label: Plan
-    to: part:steps
-  - label: Crew
-    to: part:team
-  - label: Fares
-    to: part:plans
-  - label: Contact
-    to: part:contact
 hero:
   title: Move your website without the turbulence
   text: We plan the move, copy everything across and stay with you until it runs. Then we can look after it every month.
@@ -54,13 +40,13 @@ team:
       role: Plans the move
       text: Your first call is with Ishara, who writes the plan and gives you a fixed price.
       photo: ''
-    - name: Dinuka
-      role: Does the move
-      text: Dinuka copies the site, tests every form and makes the switch.
-      photo: ''
     - name: Maya
       role: Looks after it
       text: Maya handles updates and backups, and answers when you write to us.
+      photo: ''
+    - name: Dinuka
+      role: Does the move
+      text: Dinuka copies the site, tests every form and makes the switch.
       photo: ''
 quotes:
   visible: false
@@ -99,7 +85,3 @@ contact:
   title: Ready when you are
   text: Tell us your website address and what worries you about moving. We reply with a plan and a price.
   button: Send
-footer:
-  facebook: ''
-  instagram: ''
-  x: ''
