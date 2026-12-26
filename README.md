@@ -1,5 +1,7 @@
 # Pagepoke
 
+[![Pagepoke. Poke the page. It changes.](.github/cover.webp)](https://pagepoke.krag.lk)
+
 **Click something on your website and change it.** A small editor that works on the page itself, for sites whose content is in files.
 
 | Works with | How |
